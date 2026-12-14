@@ -19,7 +19,7 @@ Personal fitness PWA (training, food, progress). One user, on iPhone, installed 
 
 ## Design ("Colour tiles", from mockup C)
 
-The source of truth is `mockups/style-guide.html` and its stylesheet `mockups/style.css`. Every screen uses only the tokens and components defined there. If something new is needed, add it to the style guide first, then use it.
+The source of truth is `design/style-guide.html` and its stylesheet `design/style.css` (with `design/ui.js` for the guide's icons, rings and tab bar). They are committed, so they use sample numbers only: never put personal data in `design/`. Every screen uses only the tokens and components defined there. If something new is needed, add it to the style guide first, then use it.
 
 - **Look:** light and airy by default, with a matching dark theme (Auto / Light / Dark in Settings, stored in `aleks-fit-ui`). Light: page `#F7F7F8`, cards `#FFFFFF`, ink `#16181D`. Dark: page `#000000`, cards `#1A1B1F`, ink `#F4F4F6`.
 - **Four domain colours, each with a tile background, ink and accent:** Food (peach), Protein (lilac), Water (sky), Train (mint). A colour always means its domain. Don't use them for decoration.
@@ -33,7 +33,7 @@ The source of truth is `mockups/style-guide.html` and its stylesheet `mockups/st
 - Touch targets at least 44px. Inputs at least 16px font size so iOS Safari doesn't zoom.
 - Respect safe areas (notch, home indicator) and the on-screen keyboard.
 - Use CSS variables for every colour. Don't hard-code new colours.
-- `mockups/` holds design mockups with personal data. It is excluded in `.git/info/exclude`: never commit, deploy or publish it. When a design moves into the app, its CSS is copied into `index.html` (the app stays a single file).
+- `mockups/` holds design mockups with personal data. Mockups link to `../design/style.css`. It is excluded in `.git/info/exclude`: never commit, deploy or publish it. When a design moves into the app, its CSS is copied into `index.html` (the app stays a single file).
 
 ## How we work
 

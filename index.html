@@ -106,7 +106,7 @@ svg{display:block}
 .toast button{color:var(--acc)}
 .lrow{width:100%;background:none;color:var(--tx);justify-content:flex-start;text-align:left;padding:8px;margin:0 -8px;width:calc(100% + 16px);border-radius:10px;gap:12px;font-size:17px}.lrow.sel{background:var(--card2)}
 .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hl .tile{background:var(--card)}.hl .d{display:flex;gap:4px;align-items:center}
-/* ===== Colour tiles design system (mockups/style-guide.html, mockups/style.css).
+/* ===== Colour tiles design system (design/style-guide.html, design/style.css).
    Scoped to .cx with c- prefixed tokens so screens not yet moved keep their look. ===== */
 :root{--c-bg:#000000;--c-card:#1A1B1F;--bar-bg:rgba(38,39,44,.92);--tab-on:#F4F4F6;--tab-on-i:#000000;--bar-mut:#8C9099;--c-fill:#26272C;--c-ink:#F4F4F6;--c-mut:#9A9EA8;--c-ph:#5F636B;--c-line:#2A2C31;--c-on-ink:#000000;
   --food:#3A1F17;--food-i:#FFB59C;--food-a:#FF7A50;--pro:#25204A;--pro-i:#C9BCFF;--pro-a:#8E78FF;--wat:#102D40;--wat-i:#A6DBFF;--wat-a:#3BB6F0;--wat-l:#17496A;--trn:#13311F;--trn-i:#9BE6B6;--trn-a:#34C46E;--c-badge-on:#000;
@@ -591,7 +591,7 @@ function dateNav(){const s=selDate(),t=today();return `<div class="dnav"><button
 function bar(v,t,good){const pct=t?Math.min(100,v/t*100):0;return `<div class="bar"><i style="width:${pct}%;background:${good?"var(--ok)":"var(--acc)"}"></i></div>`;}
 function tile(k,v,d,cls){return `<div class="tile"><div class="k">${k}</div><div class="v ${cls||""}">${v}</div><div class="d">${d||"&nbsp;"}</div></div>`;}
 
-// ---------- TODAY (Colour tiles, see mockups/style-guide.html) ----------
+// ---------- TODAY (Colour tiles, see design/style-guide.html) ----------
 const fmtK=n=>{n=+n||0;return n>=1000?(Math.round(n/100)/10)+"k":String(n);};
 const fmtN=n=>Math.round(+n||0).toLocaleString("en-GB");
 const fmtL=ml=>(Math.round(ml/50)/20).toString()+" L";
@@ -829,7 +829,7 @@ function hint(e,curId,reps,ph,prev){
   if(ref&&reps){const top=Math.max(...ref.sets.map(x=>+x.w||0));if(top){const hit=ref.sets.every(x=>(+x.r||0)>=reps);w=hit?top+(LOWER.includes(e.cat)?5:2.5):top;}}
   return {txt,w};
 }
-// ---------- TRAIN (Colour tiles: session list + active workout, see mockups/style-guide.html) ----------
+// ---------- TRAIN (Colour tiles: session list + active workout, see design/style-guide.html) ----------
 const TVAR={L:["L","L2"],U:["U","U2"],S:["S","S2"]};
 const phTxt=p=>(PHN[p]||"").replace(" - ",", ");
 function slotInfo(x){const D=DAYS[x];let t=D.t,d="";const m=t.match(/^(.*?) - (.*)$/);if(m){t=m[1];d=m[2];}

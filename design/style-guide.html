@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Style guide - Aleks Fit</title>
+<link rel="stylesheet" href="style.css">
+<script src="ui.js"></script>
+<style>
+/* page layout for the guide itself only */
+.g-sec{margin:34px 6px 12px}
+.g-note{margin:0 6px 12px}
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sw-col{border-radius:var(--r-card);padding:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.swatch{display:flex;align-items:center;gap:10px;min-height:40px}
+.swatch i{width:30px;height:30px;border-radius:10px;flex:0 0 30px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.swatch code{font:700 11px/1.2 ui-monospace,Menlo,monospace;color:var(--mut);display:block}
+.domain{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.type-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.type-row:first-child{border-top:0}
+.type-row code{font:700 11px ui-monospace,Menlo,monospace;color:var(--mut);white-space:nowrap}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.icons div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;font-size:11px;font-weight:700;color:var(--mut)}
+.demo-tabs .tabs{position:relative;left:0;right:0;bottom:0;margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr"><div class="sp"><div class="t-title">Style guide</div><div class="d t-label">Colour tiles, used by every screen</div></div></header>
+  <div class="seg" role="tablist" aria-label="Theme" id="themeSeg"><button data-t="">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div>
+  <p class="t-cap mut g-note" style="margin-top:12px">Everything below comes from <b>style.css</b>. A screen may only use these tokens and components. Something new goes here first.</p>
+
+  <!-- COLOURS -->
+  <div class="g-sec t-h2">Colours</div>
+  <p class="t-cap mut g-note">Neutrals carry the page. Four domain colours always mean the same thing: Food, Protein, Water, Train. Status re-uses them: goal met is Train green, over target is Food ink.</p>
+  <div class="sw-grid" id="swatches"></div>
+
+  <!-- TYPE -->
+  <div class="g-sec t-h2">Type</div>
+  <p class="t-cap mut g-note">One rounded family (SF Pro Rounded on iPhone). Numbers are the heroes: heavy and tight. Sentence case only.</p>
+  <div class="card">
+    <div class="type-row"><span class="t-display">2,140</span><code>display 68/900</code></div>
+    <div class="type-row"><span class="t-big">160<span class="unit"> g</span></span><code>big 40/900 + unit</code></div>
+    <div class="type-row"><span class="t-title">Today</span><code>title 30/800</code></div>
+    <div class="type-row"><span class="t-h1">Upper body</span><code>h1 28/900</code></div>
+    <div class="type-row"><span class="t-num">80.0</span><code>num 22/900</code></div>
+    <div class="type-row"><span class="t-h2">Section</span><code>h2 20/800</code></div>
+    <div class="type-row"><span class="t-body">Body text</span><code>body 17/600</code></div>
+    <div class="type-row"><span class="t-label">Tile label</span><code>label 15/800</code></div>
+    <div class="type-row"><span class="t-sub">Supporting line</span><code>sub 14/700</code></div>
+    <div class="type-row"><span class="t-cap mut">Caption, secondary</span><code>cap 13/700</code></div>
+    <div class="type-row"><span class="t-tiny">M T W</span><code>tiny 11/800</code></div>
+  </div>
+
+  <!-- TILES -->
+  <div class="g-sec t-h2">Tiles</div>
+  <p class="t-cap mut g-note">Coloured blocks, radius 28, no shadow. One per domain. Label top left, optional badge top right, big number, supporting line.</p>
+  <div class="grid2">
+    <div class="tile tile-food"><div class="k">Food</div><div class="t-big" style="margin-top:8px">2,140</div><div class="sub">of 2,000 kcal</div><div class="bar" style="margin-top:10px"><i data-w="100"></i></div></div>
+    <div class="tile tile-pro"><div class="k">Protein</div><span class="badge pro corner pop"><i data-ic="check"></i>Hit</span><div class="t-big" style="margin-top:8px">160</div><div class="sub">of 150 g</div><div class="bar" style="margin-top:10px"><i data-w="100"></i></div></div>
+    <div class="tile tile-wat"><div class="lvl" data-h="42"></div><div class="k">Water</div><div class="t-big" style="margin-top:8px">1.25</div><div class="sub">of 3 L</div></div>
+    <div class="tile tile-trn"><div class="k">Train</div><div class="t-big" style="margin-top:8px">1<span class="unit"> / 3</span></div><div class="sub">gym this week</div><div class="pips" style="margin-top:12px"><i class="y"></i><i></i><i></i></div></div>
+  </div>
+
+  <!-- CARDS + LIST ROWS -->
+  <div class="g-sec t-h2">Cards and list rows</div>
+  <p class="t-cap mut g-note">White cards (radius 24) hold neutral content. Rows are 64px or more: icon bubble, title, sub line, trailing value or chevron. Hairline between rows.</p>
+  <div class="card flush">
+    <div class="row-head">Evening</div>
+    <button class="row"><span class="bub food"><i data-ic="food" class="s"></i></span><span class="sp"><div class="ti">Chicken rice bowl</div><div class="su">19:30, 600 kcal, 40 g protein</div></span><i data-ic="cr" class="chev s"></i></button>
+    <button class="row"><span class="bub"><i data-ic="scale" class="s"></i></span><span class="sp"><div class="ti">Weight</div><div class="su">7-day average 80.4 kg</div></span><span class="tv">80.0<span class="unit s"> kg</span></span></button>
+    <div class="row"><span class="bub trn"><i data-ic="glass" class="s"></i></span><span class="sp"><div class="ti">Stretching</div><div class="su">Done today</div></span><button class="sw on" role="switch" aria-checked="true" aria-label="Stretching"><i></i></button></div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="g-sec t-h2">Buttons</div>
+  <p class="t-cap mut g-note">One primary (ink) per screen. Soft for secondary. On-tile is white on a colour tile. Icon buttons are 44×44.</p>
+  <div class="card stack">
+    <button class="btn full"><i data-ic="plus"></i>Add food</button>
+    <div class="rowx"><button class="btn-soft"><i data-ic="plus" class="s"></i>Set</button><button class="btn-soft">Took all</button><button class="btn-text">Edit<i data-ic="cr" class="s"></i></button><span class="sp"></span><button class="btn-icon" style="background:var(--fill)" aria-label="More"><i data-ic="more"></i></button></div>
+    <div class="tile tile-wat" style="padding:14px"><button class="btn-onTile"><i data-ic="plus" class="s"></i>250 ml</button></div>
+  </div>
+
+  <!-- BADGES -->
+  <div class="g-sec t-h2">Badges</div>
+  <p class="t-cap mut g-note">Status only, never decoration. A reached goal's badge pops in once.</p>
+  <div class="card rowx" style="flex-wrap:wrap;gap:8px">
+    <span class="badge pro"><i data-ic="check"></i>Hit</span><span class="badge trn"><i data-ic="check"></i>Done</span><span class="badge wat"><i data-ic="check"></i>Hit</span><span class="badge food">140 over</span><span class="badge">Next</span><span class="badge quiet">Main lift</span>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="g-sec t-h2">Progress</div>
+  <p class="t-cap mut g-note">Rings and bars fill on load and when you log. Past 100% a ring draws a second, darker lap. Bars mark the goal with a thin line.</p>
+  <div class="card">
+    <div class="rowx" style="justify-content:space-around">
+      <div class="ring" data-v="180" data-max="150" data-dom="pro" data-size="76" data-w="12"><div class="mid t-cap">120%</div></div>
+      <div class="ring" data-v="1250" data-max="3000" data-dom="wat" data-size="76" data-w="12"><div class="mid t-cap">42%</div></div>
+      <div class="ring" data-v="2400" data-max="2000" data-dom="food" data-size="76" data-w="12"><div class="mid t-cap">120%</div></div>
+      <div class="ring" data-v="1" data-max="3" data-dom="trn" data-size="76" data-w="12"><div class="mid t-cap">1/3</div></div>
+    </div>
+    <div class="f-pro" style="margin-top:16px"><div class="bar"><i data-w="100"></i></div></div>
+    <div class="f-warn" style="margin-top:10px;color:var(--food-i)"><div class="bar thin"><i data-w="100"></i><b style="left:70%"></b></div></div>
+    <div class="f-trn" style="margin-top:12px;color:var(--trn-i)"><div class="pips"><i class="y"></i><i></i><i></i></div></div>
+  </div>
+
+  <!-- INPUTS -->
+  <div class="g-sec t-h2">Inputs and controls</div>
+  <p class="t-cap mut g-note">17px text so the iPhone doesn't zoom. Segmented controls switch views. Chips are one-tap shortcuts.</p>
+  <div class="card stack">
+    <input class="in" placeholder="Search meals">
+    <div class="seg"><button class="on">Body</button><button>Strength</button><button>Health</button></div>
+    <div class="chips"><button class="chip"><span class="n">Protein shake</span><span class="m">25 g, 120 kcal</span></button><button class="chip"><span class="n">Chicken rice bowl</span><span class="m">40 g, 600 kcal</span></button><button class="chip"><span class="n">Greek salad</span><span class="m">15 g, 350 kcal</span></button></div>
+    <div class="sets"><div class="h">Set</div><div class="h">kg</div><div class="h">Reps</div><div class="h"></div>
+      <div class="n">1</div><input class="in num" inputmode="decimal" value="60"><input class="in num" inputmode="numeric" value="8"><button class="chk y" aria-label="Set done"><i data-ic="check"></i></button>
+      <div class="n">2</div><input class="in num" inputmode="decimal" placeholder="60"><input class="in num" inputmode="numeric" placeholder="8"><button class="chk" aria-label="Set done"><i data-ic="check"></i></button></div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div class="g-sec t-h2">Workout</div>
+  <p class="t-cap mut g-note">Sticky bar says what's next. The current exercise is a Train tile: hint near the top, big steppers, one ink Done button. Logged sets are chips you tap to change.</p>
+  <div class="prog" style="position:relative"><div class="rowx"><button class="btn-icon plain" aria-label="All sessions"><i data-ic="cl"></i></button><div class="sp"><div class="t-h2">Upper body</div><div class="t-cap mut">Next: Bench press, set 3 of 4</div></div><span class="t-label">2<span class="mut">/20</span></span></div><div class="bar thin f-trn" style="margin-top:8px"><i data-w="8"></i></div></div>
+  <section class="tile tile-trn stack">
+    <div class="t-h1">Bench press</div>
+    <div class="hintb"><i data-ic="bolt" class="s"></i><div class="sp"><div class="t-label">Try 62.5 kg (all reps hit last time)</div><div class="t-cap mut">Last time: 60×8, 60×8, 60×8, 60×8</div></div></div>
+    <div class="step"><button aria-label="Less weight"><i data-ic="minus"></i></button><label><input inputmode="decimal" value="62.5" aria-label="Weight in kg"><span class="unit">kg</span></label><button aria-label="More weight"><i data-ic="plus"></i></button></div>
+    <div class="step"><button aria-label="Fewer reps"><i data-ic="minus"></i></button><label><input inputmode="numeric" value="8" aria-label="Reps" style="width:2.4ch"><span class="unit">reps</span></label><button aria-label="More reps"><i data-ic="plus"></i></button></div>
+    <button class="btn full" style="min-height:60px"><i data-ic="check"></i>Done, set 3</button>
+    <div class="setchips"><button><i data-ic="check" class="s"></i>62.5 × 8</button><button class="sel"><i data-ic="check" class="s"></i>62.5 × 8</button></div>
+  </section>
+
+  <!-- SHEET -->
+  <div class="g-sec t-h2">Sheet</div>
+  <p class="t-cap mut g-note">Slides up from the bottom on the page colour, grabber on top, title and close button stay put while it scrolls.</p>
+  <div class="sheet static">
+    <div class="sh"><div class="grab"></div><div class="rowx"><div class="sp"><div class="t-h2">Check-in</div><div class="t-cap mut">Monday, 1 June</div></div><button class="btn-icon" style="background:var(--fill)" aria-label="Close"><i data-ic="x"></i></button></div></div>
+    <div class="grid2"><label class="t-cap mut">Weight kg<input class="in" style="margin-top:4px" value="80.0"></label><label class="t-cap mut">Resting HR<input class="in" style="margin-top:4px" value="60"></label></div>
+    <button class="btn full" style="margin-top:14px">Save</button>
+  </div>
+
+  <!-- ICONS -->
+  <div class="g-sec t-h2">Icons</div>
+  <p class="t-cap mut g-note">Inline SVG, 24px grid, 2.2 stroke, round caps. Sizes 18 / 22 / 26. No emoji.</p>
+  <div class="card icons" id="icons"></div>
+
+  <!-- TAB BAR -->
+  <div class="g-sec t-h2">Tab bar</div>
+  <p class="t-cap mut g-note">Floating dark pill. The current tab is a white capsule.</p>
+  <div class="demo-tabs" id="demoTabs"></div>
+</div>
+<script>
+// theme switcher (style guide only)
+const p=new URLSearchParams(location.search).get("theme")||"";
+document.querySelectorAll("#themeSeg button").forEach(b=>{b.classList.toggle("on",b.dataset.t===p);b.onclick=()=>{location.search=b.dataset.t?"?theme="+b.dataset.t:"";};});
+// swatches: read the real values from style.css for light and dark
+const NEU=[["bg","Page"],["card","Card"],["fill","Fill, controls"],["ink","Ink, primary"],["mut","Secondary text"],["line","Hairline"]];
+const DOM=[["food","Food"],["pro","Protein"],["wat","Water"],["trn","Train"]];
+function col(theme){
+  const box=document.createElement("div");box.className="sw-col theme-"+theme;
+  document.getElementById("swatches").appendChild(box);
+  const cs=getComputedStyle(box),v=n=>cs.getPropertyValue("--"+n).trim();
+  let h=`<div class="t-label" style="margin-bottom:6px">${theme==="light"?"Light":"Dark"}</div>`;
+  h+=NEU.map(([n,l])=>`<div class="swatch"><i style="background:${v(n)}"></i><div class="t-cap">${l}<code>--${n} ${v(n)}</code></div></div>`).join("");
+  h+=DOM.map(([n,l])=>`<div class="t-cap" style="margin:10px 0 4px">${l}</div><div class="rowx" style="gap:6px"><i title="tile" style="width:30px;height:30px;border-radius:10px;background:${v(n)}"></i><i title="ink" style="width:30px;height:30px;border-radius:10px;background:${v(n+"-i")}"></i><i title="accent" style="width:30px;height:30px;border-radius:10px;background:${v(n+"-a")}"></i></div><code style="font:700 10px ui-monospace,Menlo,monospace;color:var(--mut)">tile ${v(n)} / ink ${v(n+"-i")} / accent ${v(n+"-a")}</code>`).join("");
+  box.innerHTML=h;
+}
+col("light");col("dark");
+document.getElementById("icons").innerHTML=Object.keys(ICONS).map(k=>`<div>${ic(k)}${k}</div>`).join("");
+document.getElementById("demoTabs").innerHTML=tabs("today");
+</script>
+</body>
+</html>
