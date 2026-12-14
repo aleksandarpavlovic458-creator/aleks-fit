@@ -1,5 +1,5 @@
 // Aleks Fit offline cache. Bump VERSION when shipping changes to force a clean cache.
-const VERSION = "af-v3";
+const VERSION = "af-v4";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
