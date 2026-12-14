@@ -68,12 +68,13 @@ details>summary::-webkit-details-marker{display:none}
 details>summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin:0 12px 0 2px;transition:transform .2s;flex:0 0 auto}
 details[open]>summary::before{transform:rotate(45deg)}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--tabbg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);display:flex;padding:2px max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));z-index:4}
-.tabs button{flex:1;flex-direction:column;gap:2px;background:none;color:var(--mut);font-size:11px;font-weight:500;padding:4px 2px;min-height:50px;border-radius:0;position:relative}
-.tabs button.on{color:var(--acc)}
-.tabs .dot{position:absolute;top:6px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tabs{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));background:var(--bar-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:28px;display:flex;padding:6px;max-width:406px;margin:0 auto;z-index:5;font-family:var(--c-font)}
+.tabs button{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;color:var(--bar-mut);font-size:11px;font-weight:800;padding:4px 2px;min-height:52px;border-radius:22px;position:relative}
+.tabs button.on{background:var(--tab-on);color:var(--tab-on-i)}
+.tabs .ic{width:22px;height:22px;stroke-width:2.2}
+.tabs .dot{position:absolute;top:6px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--trn-a)}
 body.kb .tabs,body.kb .timer{display:none!important}
-.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));background:var(--card2);border-radius:99px;padding:4px 4px 4px 16px;display:none;gap:8px;align-items:center;z-index:5;box-shadow:var(--sh)}
+.timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card2);border-radius:99px;padding:4px 4px 4px 16px;display:none;gap:8px;align-items:center;z-index:5;box-shadow:var(--sh)}
 .timer b{font-size:22px;font-weight:600;min-width:56px}.timer button{min-height:40px;padding:6px 12px;font-size:15px;background:var(--card3)}
 .bar,.slim{height:6px;border-radius:3px;background:var(--card2);overflow:hidden}.bar i,.slim i{display:block;height:100%;border-radius:3px;background:var(--acc)}
 .banner{border-radius:12px;padding:12px 16px;margin:8px 0;font-size:15px}
@@ -107,14 +108,14 @@ svg{display:block}
 .hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.hl .tile{background:var(--card)}.hl .d{display:flex;gap:4px;align-items:center}
 /* ===== Colour tiles design system (mockups/style-guide.html, mockups/style.css).
    Scoped to .cx with c- prefixed tokens so screens not yet moved keep their look. ===== */
-:root{--c-bg:#000000;--c-card:#1A1B1F;--c-fill:#26272C;--c-ink:#F4F4F6;--c-mut:#9A9EA8;--c-ph:#5F636B;--c-line:#2A2C31;--c-on-ink:#000000;
+:root{--c-bg:#000000;--c-card:#1A1B1F;--bar-bg:rgba(38,39,44,.92);--tab-on:#F4F4F6;--tab-on-i:#000000;--bar-mut:#8C9099;--c-fill:#26272C;--c-ink:#F4F4F6;--c-mut:#9A9EA8;--c-ph:#5F636B;--c-line:#2A2C31;--c-on-ink:#000000;
   --food:#3A1F17;--food-i:#FFB59C;--food-a:#FF7A50;--pro:#25204A;--pro-i:#C9BCFF;--pro-a:#8E78FF;--wat:#102D40;--wat-i:#A6DBFF;--wat-a:#3BB6F0;--wat-l:#17496A;--trn:#13311F;--trn-i:#9BE6B6;--trn-a:#34C46E;--c-badge-on:#000;
   --c-font:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
-@media (prefers-color-scheme:light){:root{--c-bg:#F7F7F8;--c-card:#FFFFFF;--c-fill:#EFEFF1;--c-ink:#16181D;--c-mut:#6B6F78;--c-ph:#A3A6AD;--c-line:#E8E9EC;--c-on-ink:#FFFFFF;
+@media (prefers-color-scheme:light){:root{--c-bg:#F7F7F8;--c-card:#FFFFFF;--bar-bg:rgba(22,24,29,.92);--tab-on:#FFFFFF;--tab-on-i:#16181D;--bar-mut:#A2A6AE;--c-fill:#EFEFF1;--c-ink:#16181D;--c-mut:#6B6F78;--c-ph:#A3A6AD;--c-line:#E8E9EC;--c-on-ink:#FFFFFF;
   --food:#FFE6DA;--food-i:#A8321A;--food-a:#FF6A3D;--pro:#ECE6FF;--pro-i:#4B32C3;--pro-a:#7B61FF;--wat:#DFF2FF;--wat-i:#075E8F;--wat-a:#2AAEEB;--wat-l:#A9DDFA;--trn:#DDF5E5;--trn-i:#136B3A;--trn-a:#2BB464;--c-badge-on:#fff}}
-:root[data-ui=light],:root[data-theme=light]{--c-bg:#F7F7F8;--c-card:#FFFFFF;--c-fill:#EFEFF1;--c-ink:#16181D;--c-mut:#6B6F78;--c-ph:#A3A6AD;--c-line:#E8E9EC;--c-on-ink:#FFFFFF;
+:root[data-ui=light],:root[data-theme=light]{--c-bg:#F7F7F8;--c-card:#FFFFFF;--bar-bg:rgba(22,24,29,.92);--tab-on:#FFFFFF;--tab-on-i:#16181D;--bar-mut:#A2A6AE;--c-fill:#EFEFF1;--c-ink:#16181D;--c-mut:#6B6F78;--c-ph:#A3A6AD;--c-line:#E8E9EC;--c-on-ink:#FFFFFF;
   --food:#FFE6DA;--food-i:#A8321A;--food-a:#FF6A3D;--pro:#ECE6FF;--pro-i:#4B32C3;--pro-a:#7B61FF;--wat:#DFF2FF;--wat-i:#075E8F;--wat-a:#2AAEEB;--wat-l:#A9DDFA;--trn:#DDF5E5;--trn-i:#136B3A;--trn-a:#2BB464;--c-badge-on:#fff}
-:root[data-ui=dark],:root[data-theme=dark]{--c-bg:#000000;--c-card:#1A1B1F;--c-fill:#26272C;--c-ink:#F4F4F6;--c-mut:#9A9EA8;--c-ph:#5F636B;--c-line:#2A2C31;--c-on-ink:#000000;
+:root[data-ui=dark],:root[data-theme=dark]{--c-bg:#000000;--c-card:#1A1B1F;--bar-bg:rgba(38,39,44,.92);--tab-on:#F4F4F6;--tab-on-i:#000000;--bar-mut:#8C9099;--c-fill:#26272C;--c-ink:#F4F4F6;--c-mut:#9A9EA8;--c-ph:#5F636B;--c-line:#2A2C31;--c-on-ink:#000000;
   --food:#3A1F17;--food-i:#FFB59C;--food-a:#FF7A50;--pro:#25204A;--pro-i:#C9BCFF;--pro-a:#8E78FF;--wat:#102D40;--wat-i:#A6DBFF;--wat-a:#3BB6F0;--wat-l:#17496A;--trn:#13311F;--trn-i:#9BE6B6;--trn-a:#34C46E;--c-badge-on:#000}
 html.cx-on,html.cx-on body{background:var(--c-bg)}
 .cx{color:var(--c-ink);font-family:var(--c-font);font-weight:600}
@@ -502,6 +503,8 @@ const ICONS={
  more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
  glass:'<path d="M8 22h8"/><path d="M12 15v7"/><path d="M7 2h10l1 7a6 6 0 0 1-12 0Z"/><path d="M6.3 7h11.4"/>',
+ tgrid:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+ tdumb:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
  drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'
 };
 const ic=(n,s)=>`<svg class="ic" viewBox="0 0 24 24" width="${s||20}" height="${s||20}" aria-hidden="true">${ICONS[n]||""}</svg>`;
@@ -534,14 +537,14 @@ function lineChart(id,pts,opt){
 function chartHover(svg,ev){const id=svg.dataset.chart,c=CH[id];if(!c||!c.X)return;const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*c.w;let bi=0,bd=1e9;c.X.forEach((v,i)=>{const dd=Math.abs(v-x);if(dd<bd){bd=dd;bi=i;}});const xh=svg.querySelector(".xh");xh.setAttribute("x1",c.X[bi]);xh.setAttribute("x2",c.X[bi]);xh.setAttribute("visibility","visible");const t=document.getElementById("tip-"+id);if(t){t.style.color="var(--tx)";t.textContent=c.pts[bi].tip;}}
 
 // ================= RENDER =================
-const TABS=[["today","Today","home"],["train","Train","dumbbell"],["food","Food","utensils"],["stats","Progress","trend"]];
+const TABS=[["today","Today","tgrid"],["train","Train","tdumb"],["food","Food","utensils"],["stats","Progress","trend"]];
 const TITLES={today:"Today",train:"Train",food:"Food",stats:"Progress"};
 // true while the user is typing in a field: background renders wait until they leave it
 function typing(){const a=document.activeElement;if(!a)return false;return (a.tagName==="INPUT"&&a.type!=="checkbox")||a.tagName==="TEXTAREA"||a.tagName==="SELECT";}
 function render(){
   if(!UI.ev&&typing()){UI.pend=true;return;}
   UI.pend=false;const y=window.scrollY;
-  $("#tabs").innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}">${ic(i,24)}<span>${l}</span>${k==="train"&&S.meta.active?'<span class="dot"></span>':""}</button>`).join("");
+  $("#tabs").innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}">${ic(i,22)}<span>${l}</span>${k==="train"&&S.meta.active?'<span class="dot"></span>':""}</button>`).join("");
   $("#app").innerHTML=(UI.tab==="today"?"":hdr(TITLES[UI.tab]))+({today:vToday,train:vTrain,food:vFood,stats:vStats}[UI.tab]||vToday)();
   document.documentElement.classList.toggle("cx-on",UI.tab==="today");if(UI.tab==="today")cxAfter();
   renderSheet();
