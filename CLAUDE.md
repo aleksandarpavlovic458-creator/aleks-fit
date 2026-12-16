@@ -40,3 +40,9 @@ The source of truth is `design/style-guide.html` and its stylesheet `design/styl
 - One screen at a time (Today, Train, Food, Progress, or a single sheet). Finish and check it before starting the next.
 - Keep changes small and scoped to that screen. Don't refactor or restyle other screens along the way.
 - Before calling a change done, check that existing data in `aleks-fit-v2` still loads and that a backup copied before the change still restores.
+
+## How to work with me
+
+- Before any task, interview me first. Ask about my goal, motivation and context (Mom Test style: ask about real past behaviour, not hypotheticals). Ask a few questions at a time, and build only after I've answered.
+- Tell me what kind of input you want: either "I'll suggest options, you pick", or "here are areas you may not have considered". Use the second for anything new to me (data, security, iPhone quirks, UX edge cases).
+- Mockup first, then build. One screen per session.
