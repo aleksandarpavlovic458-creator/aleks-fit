@@ -79,10 +79,11 @@
 
   <!-- BUTTONS -->
   <div class="g-sec t-h2">Buttons</div>
-  <p class="t-cap mut g-note">One primary (ink) per screen. Soft for secondary. On-tile is white on a colour tile. Icon buttons are 44×44.</p>
+  <p class="t-cap mut g-note">One primary (ink) per screen. Soft for secondary, with warn text for destructive actions (Delete). On-tile is white on a colour tile. Icon buttons are 44×44; the ink one is a one-tap add at the end of a list row.</p>
   <div class="card stack">
     <button class="btn full"><i data-ic="plus"></i>Add food</button>
     <div class="rowx"><button class="btn-soft"><i data-ic="plus" class="s"></i>Set</button><button class="btn-soft">Took all</button><button class="btn-text">Edit<i data-ic="cr" class="s"></i></button><span class="sp"></span><button class="btn-icon" style="background:var(--fill)" aria-label="More"><i data-ic="more"></i></button></div>
+    <div class="rowx"><button class="btn-soft warn">Delete</button><span class="sp"></span><button class="btn-icon ink" aria-label="Add"><i data-ic="plus"></i></button></div>
     <div class="tile tile-wat" style="padding:14px"><button class="btn-onTile"><i data-ic="plus" class="s"></i>250 ml</button></div>
   </div>
 
@@ -95,7 +96,7 @@
 
   <!-- PROGRESS -->
   <div class="g-sec t-h2">Progress</div>
-  <p class="t-cap mut g-note">Rings and bars fill on load and when you log. Past 100% a ring draws a second, darker lap. Bars mark the goal with a thin line.</p>
+  <p class="t-cap mut g-note">Rings and bars fill on load and when you log. Past 100% a ring draws a second, darker lap. Bars mark the goal with a thin line. Macro stats (carbs, fat, fibre) sit in a white card in three columns, neutral until over target, then Food ink.</p>
   <div class="card">
     <div class="rowx" style="justify-content:space-around">
       <div class="ring" data-v="180" data-max="150" data-dom="pro" data-size="76" data-w="12"><div class="mid t-cap">120%</div></div>
@@ -105,14 +106,20 @@
     </div>
     <div class="f-pro" style="margin-top:16px"><div class="bar"><i data-w="100"></i></div></div>
     <div class="f-warn" style="margin-top:10px;color:var(--food-i)"><div class="bar thin"><i data-w="100"></i><b style="left:70%"></b></div></div>
+    <div class="macros" style="margin-top:18px">
+      <div><div class="t-cap mut">Carbs</div><div class="t-num">142<span class="unit s"> / 270 g</span></div><div class="bar thin"><i data-w="53"></i></div></div>
+      <div class="over"><div class="t-cap">Fat</div><div class="t-num">92<span class="unit s"> / 75 g</span></div><div class="bar thin"><i data-w="100"></i></div></div>
+      <div><div class="t-cap mut">Fibre</div><div class="t-num">≥ 9<span class="unit s"> / 30 g</span></div><div class="bar thin"><i data-w="30"></i></div></div>
+    </div>
     <div class="f-trn" style="margin-top:12px;color:var(--trn-i)"><div class="pips"><i class="y"></i><i></i><i></i></div></div>
   </div>
 
   <!-- INPUTS -->
   <div class="g-sec t-h2">Inputs and controls</div>
-  <p class="t-cap mut g-note">17px text so the iPhone doesn't zoom. Segmented controls switch views. Chips are one-tap shortcuts. Pills filter a list by category: they sit on the page or sheet background, and the chosen one is ink-filled.</p>
+  <p class="t-cap mut g-note">17px text so the iPhone doesn't zoom. A search field has its icon inside on the left. Number fields sit in a two- or three-column grid with a caption label above. Segmented controls switch views. Chips are one-tap shortcuts. Pills filter a list by category: they sit on the page or sheet background, and the chosen one is ink-filled.</p>
   <div class="card stack">
-    <input class="in" placeholder="Search meals">
+    <div class="srch"><i data-ic="search" class="s"></i><input class="in" placeholder="What did you eat?"></div>
+    <div class="grid3"><label class="t-cap mut">Carbs g<input class="in num" inputmode="decimal" value="58" style="margin-top:4px"></label><label class="t-cap mut">Fat g<input class="in num" inputmode="decimal" value="18" style="margin-top:4px"></label><label class="t-cap mut">Fibre g<input class="in num" inputmode="decimal" placeholder="optional" style="margin-top:4px"></label></div>
     <div class="seg"><button class="on">Body</button><button>Strength</button><button>Health</button></div>
     <div class="chips"><button class="chip"><span class="n">Protein shake</span><span class="m">25 g, 120 kcal</span></button><button class="chip"><span class="n">Chicken rice bowl</span><span class="m">40 g, 600 kcal</span></button><button class="chip"><span class="n">Greek salad</span><span class="m">15 g, 350 kcal</span></button></div>
     <div class="sets"><div class="h">Set</div><div class="h">kg</div><div class="h">Reps</div><div class="h"></div>
