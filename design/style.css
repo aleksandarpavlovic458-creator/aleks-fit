@@ -91,6 +91,12 @@ button:disabled{opacity:.35;cursor:default}
 .row .su{font-size:13px;font-weight:700;color:var(--mut);margin-top:1px}
 .row .tv{font-size:20px;font-weight:900;white-space:nowrap}
 .row .chev{color:var(--ph)}
+/* pick row: a row you choose from a list; the chosen one gets an ink tick, the current one is dimmed */
+.row.pick .tk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 28px;color:var(--on-ink)}
+.row.pick .tk .ic{width:16px;height:16px;stroke-width:3}
+.row.pick:not(.on) .tk .ic{visibility:hidden}
+.row.pick.on .tk{background:var(--ink)}
+.row.pick.cur{opacity:.45}
 .bub{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:0 0 40px;background:var(--fill);color:var(--ink)}
 .bub.food{background:var(--food);color:var(--food-i)}.bub.pro{background:var(--pro);color:var(--pro-i)}.bub.wat{background:var(--wat);color:var(--wat-i)}.bub.trn{background:var(--trn);color:var(--trn-i)}
 .row-head{font-size:13px;font-weight:800;color:var(--mut);padding:12px 0 2px}
@@ -147,6 +153,10 @@ button:disabled{opacity:.35;cursor:default}
 .chip .n{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip .m{font-size:12px;font-weight:700;color:var(--mut)}
 .chip:active{transform:scale(.96)}
+/* filter pills: a scrolling row of categories; the chosen one is ink-filled */
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}.pills::-webkit-scrollbar{display:none}
+.pills button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--card);font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
+.pills button.on{background:var(--ink);color:var(--on-ink)}
 
 /* ---------- workout set grid ---------- */
 .sets{display:grid;grid-template-columns:30px 1fr 1fr 52px;gap:8px;align-items:center}

@@ -64,12 +64,17 @@
 
   <!-- CARDS + LIST ROWS -->
   <div class="g-sec t-h2">Cards and list rows</div>
-  <p class="t-cap mut g-note">White cards (radius 24) hold neutral content. Rows are 64px or more: icon bubble, title, sub line, trailing value or chevron. Hairline between rows.</p>
+  <p class="t-cap mut g-note">White cards (radius 24) hold neutral content. Rows are 64px or more: icon bubble, title, sub line, trailing value or chevron. Hairline between rows. Pick rows are for choosing one item from a list: the chosen row gets an ink tick, the current item is dimmed.</p>
   <div class="card flush">
     <div class="row-head">Evening</div>
     <button class="row"><span class="bub food"><i data-ic="food" class="s"></i></span><span class="sp"><div class="ti">Chicken rice bowl</div><div class="su">19:30, 600 kcal, 40 g protein</div></span><i data-ic="cr" class="chev s"></i></button>
     <button class="row"><span class="bub"><i data-ic="scale" class="s"></i></span><span class="sp"><div class="ti">Weight</div><div class="su">7-day average 80.4 kg</div></span><span class="tv">80.0<span class="unit s"> kg</span></span></button>
     <div class="row"><span class="bub trn"><i data-ic="glass" class="s"></i></span><span class="sp"><div class="ti">Stretching</div><div class="su">Done today</div></span><button class="sw on" role="switch" aria-checked="true" aria-label="Stretching"><i></i></button></div>
+  </div>
+  <div class="card flush" style="margin-top:10px">
+    <button class="row pick cur"><span class="sp"><div class="ti">Romanian deadlift</div><div class="su">Current</div></span><span class="tk"><i data-ic="check"></i></span></button>
+    <button class="row pick on"><span class="sp"><div class="ti">Trap-bar deadlift</div><div class="su">3 × 5 · 2.5 min</div></span><span class="tk"><i data-ic="check"></i></span></button>
+    <button class="row pick"><span class="sp"><div class="ti">Hip thrust</div><div class="su">3 × 10 · 2 min</div></span><span class="tk"><i data-ic="check"></i></span></button>
   </div>
 
   <!-- BUTTONS -->
@@ -105,7 +110,7 @@
 
   <!-- INPUTS -->
   <div class="g-sec t-h2">Inputs and controls</div>
-  <p class="t-cap mut g-note">17px text so the iPhone doesn't zoom. Segmented controls switch views. Chips are one-tap shortcuts.</p>
+  <p class="t-cap mut g-note">17px text so the iPhone doesn't zoom. Segmented controls switch views. Chips are one-tap shortcuts. Pills filter a list by category: they sit on the page or sheet background, and the chosen one is ink-filled.</p>
   <div class="card stack">
     <input class="in" placeholder="Search meals">
     <div class="seg"><button class="on">Body</button><button>Strength</button><button>Health</button></div>
@@ -114,6 +119,8 @@
       <div class="n">1</div><input class="in num" inputmode="decimal" value="60"><input class="in num" inputmode="numeric" value="8"><button class="chk y" aria-label="Set done"><i data-ic="check"></i></button>
       <div class="n">2</div><input class="in num" inputmode="decimal" placeholder="60"><input class="in num" inputmode="numeric" placeholder="8"><button class="chk" aria-label="Set done"><i data-ic="check"></i></button></div>
   </div>
+
+  <div class="pills" style="margin-top:10px"><button>Squat</button><button class="on">Hinge</button><button>Single leg</button><button>Hamstrings</button><button>Calves</button></div>
 
   <!-- WORKOUT -->
   <div class="g-sec t-h2">Workout</div>
