@@ -100,6 +100,23 @@ button:disabled{opacity:.35;cursor:default}
 .row.pick.cur{opacity:.45}
 .bub{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:0 0 40px;background:var(--fill);color:var(--ink)}
 .bub.food{background:var(--food);color:var(--food-i)}.bub.pro{background:var(--pro);color:var(--pro-i)}.bub.wat{background:var(--wat);color:var(--wat-i)}.bub.trn{background:var(--trn);color:var(--trn-i)}
+/* trend value: a row's value with a small change line under it (arrow + text); green better, Food ink worse, grey steady */
+.delta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.delta .ch{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--mut)}
+.delta .ch .ic{width:14px;height:14px;stroke-width:3}
+.delta .ch.good{color:var(--good-i)}.delta .ch.warn{color:var(--warn)}
+/* folding card: the title row opens it, the chevron turns */
+details.fold>summary{list-style:none;cursor:pointer;min-height:44px}details.fold>summary::-webkit-details-marker{display:none}
+details.fold .cd{transition:transform .2s}details.fold[open] .cd{transform:rotate(180deg)}
+/* simple table: hairline rows, caption-size headers */
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}
+.tbl td,.tbl th{padding:8px 4px;border-top:1px solid var(--line);text-align:left}
+.tbl th{color:var(--mut);font-size:12px;font-weight:800;border:0}
+/* line chart: muted grid and labels, ink line (no domain colour for body metrics) */
+.chart{display:block;width:100%;touch-action:pan-y;margin-top:10px}
+.chart .gl{stroke:var(--line)}.chart text{fill:var(--mut);font-size:10px;font-weight:700}
+.chart .ln{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart .dt{fill:var(--mut);opacity:.45}
 .row-head{font-size:13px;font-weight:800;color:var(--mut);padding:12px 0 2px}
 
 /* ---------- buttons ---------- */
