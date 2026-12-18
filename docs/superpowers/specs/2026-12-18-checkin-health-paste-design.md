@@ -24,6 +24,7 @@ The morning check-in itself isn't a chore; the problem is remembering to do it e
 - No data shape change: fills only the existing `days[date].ci.steps`, `ci.sleep` (decimal hours) and `ci.rhr`. Storage key and backups untouched.
 - No server, no native code: the clipboard is the only bridge. A URL from Shortcuts opens Safari, whose storage is separate from the home-screen app, so a link-based import would land in the wrong place.
 - iOS shows its own "Paste" bubble each time a web app reads the clipboard. Can't be avoided.
+- iOS locks Health data while the phone is locked, so an 8:05 run on a locked phone may find nothing. The notification still reminds; a home-screen copy of the Shortcut re-runs it after unlocking.
 
 ## Approaches (picked: A)
 
@@ -58,4 +59,4 @@ Parsing is forgiving, because Shortcuts formats numbers by the phone's region:
 
 ## Left to the builder
 
-Exact copy wording, and the Shortcut guide (`docs/health-shortcut.md`), written for someone who has never built a Shortcut, including a test step comparing each number with the watch before turning on the automation.
+Exact copy wording, and the Shortcut guide (written: `docs/health-shortcut.md`), written for someone who has never built a Shortcut, including a test step comparing each number with the watch before turning on the automation.
