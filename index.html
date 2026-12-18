@@ -844,8 +844,8 @@ function guide(){
    <li>A pot of lean beef & bean chili (4 portions, freezes well).</li>
    <li>Yogurt-garlic sauce and chopped salad veg in boxes.</li>
    <li>Boil 6 eggs for quick snacks.</li></ul>`;
-  h+=`<h2>Check-in tips</h2><div class="small">Numbers come from Garmin Connect. Weigh after the toilet, before food. Waist once a week.</div>`;
-  h+=`<h2>Garmin</h2><div class="small">For now, type the numbers from the Garmin app each morning: weight, steps, resting HR, sleep. Automatic sync through Garmin's Personal API is a good first Claude Code project later.</div>`;
+  h+=`<h2>Check-in tips</h2><div class="small">Weigh after the toilet, before food, and type it in. Waist once a week.</div>`;
+  h+=`<h2>Garmin</h2><div class="small">Garmin sends steps, sleep and resting HR to Apple Health. At 8:05 the Aleks Fit Health Shortcut copies them and sends a reminder. Open the check-in and tap Paste from Health, then tap Paste. Steps are yesterday's, sleep is last night's.<br>If a number is missing, Garmin hasn't synced yet or your iPhone was locked. Open Garmin Connect, then run the Shortcut again from your home screen. Setup steps: docs/health-shortcut.md in the project.</div>`;
   return h;
 }
 function renderSheet(){
