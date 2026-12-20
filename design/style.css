@@ -3,7 +3,7 @@
 
 /* ---------- tokens: light (default) ---------- */
 :root,.theme-light{
-  --bg:#F7F7F8; --card:#FFFFFF; --fill:#EFEFF1; --ink:#16181D; --mut:#6B6F78; --ph:#A3A6AD; --line:#E8E9EC;
+  --bg:#F7F7F8; --card:#FFFFFF; --fill:#EFEFF1; --ink:#16181D; --mut:#63676F; --ph:#A3A6AD; --line:#E8E9EC;
   --on-ink:#FFFFFF; --bar-bg:rgba(22,24,29,.92); --tab-on:#FFFFFF; --tab-on-i:#16181D; --bar-mut:#A2A6AE; --scrim:rgba(22,24,29,.35); --shadow:0 10px 30px rgba(22,24,29,.14);
   --food:#FFE6DA; --food-i:#A8321A; --food-a:#FF6A3D;
   --pro:#ECE6FF;  --pro-i:#4B32C3;  --pro-a:#7B61FF;
