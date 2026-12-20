@@ -186,6 +186,8 @@ textarea.in{min-height:120px;padding:12px 14px;line-height:1.35;resize:vertical;
 .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}.pills::-webkit-scrollbar{display:none}
 .pills button{flex:0 0 auto;min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--card);font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap}
 .pills button.on{background:var(--ink);color:var(--on-ink)}
+.card .pills button{background:var(--fill)}.card .pills button.on{background:var(--ink);color:var(--on-ink)}
+.row .chk{flex:0 0 52px}
 
 /* ---------- workout set grid ---------- */
 .sets{display:grid;grid-template-columns:30px 1fr 1fr 52px;gap:8px;align-items:center}
