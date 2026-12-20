@@ -107,7 +107,7 @@ button:disabled{opacity:.35;cursor:default}
 .delta .ch.good{color:var(--good-i)}.delta .ch.warn{color:var(--warn)}
 /* folding card: the title row opens it, the chevron turns */
 details.fold>summary{list-style:none;cursor:pointer;min-height:44px}details.fold>summary::-webkit-details-marker{display:none}
-details.fold .cd{transition:transform .2s}details.fold[open] .cd{transform:rotate(180deg)}
+details.fold .cd{transition:transform .2s}details.fold[open]>summary .cd{transform:rotate(180deg)}
 /* simple table: hairline rows, caption-size headers */
 .tbl{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}
 .tbl td,.tbl th{padding:8px 4px;border-top:1px solid var(--line);text-align:left}
@@ -164,6 +164,8 @@ details.fold .cd{transition:transform .2s}details.fold[open] .cd{transform:rotat
 /* ---------- inputs & controls ---------- */
 .in{font:inherit;font-size:17px;font-weight:800;color:var(--ink);background:var(--fill);border:0;border-radius:var(--r-ctl);min-height:48px;padding:0 14px;width:100%;outline:none;-webkit-appearance:none;appearance:none}
 .in::placeholder{color:var(--ph)}
+/* multi-line field: paste a backup or import code */
+textarea.in{min-height:120px;padding:12px 14px;line-height:1.35;resize:vertical;font-size:16px;font-weight:700;display:block}
 .in.num{text-align:center;padding:0 4px}
 /* search field: leading icon inside the input */
 .srch{position:relative}.srch .in{padding-left:44px}.srch .ic{position:absolute;left:14px;top:15px;color:var(--ph);pointer-events:none}

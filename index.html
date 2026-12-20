@@ -245,7 +245,9 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 .cx .delta .ch .ic{width:14px;height:14px;stroke-width:3}
 .cx .delta .ch.good{color:var(--trn-i)}.cx .delta .ch.warn{color:var(--food-i)}
 .cx details.fold>summary{list-style:none;cursor:pointer;min-height:44px;margin:0;color:var(--c-ink)}.cx details.fold>summary::-webkit-details-marker{display:none}.cx details.fold>summary::before{display:none}
-.cx details.fold .cd{transition:transform .2s}.cx details.fold[open] .cd{transform:rotate(180deg)}
+.cx details.fold .cd{transition:transform .2s;display:grid}.cx details.fold[open]>summary .cd{transform:rotate(180deg)}
+.cx textarea.in{min-height:120px;line-height:1.35;resize:vertical;font-size:16px;font-weight:700;display:block}
+.cx .gul{margin:6px 0 0;padding-left:18px}.cx .gul li{margin:5px 0}
 .cx .tbl{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}
 .cx .tbl td,.cx .tbl th{padding:8px 4px;border-top:1px solid var(--c-line);border-bottom:0;text-align:left;color:var(--c-ink)}
 .cx .tbl th{color:var(--c-mut);font-size:12px;font-weight:800;border:0}
@@ -260,6 +262,8 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 .sheet.cxs .grab{width:38px;background:var(--c-ph);opacity:.5;margin:0 auto 10px}
 .sheet.cxs .cx .card{background:var(--c-card)}
 .sheet.cxs .cx .card button.row{background:none;border-radius:0}
+.sheet.cxs .cx .card .btn{background:var(--c-ink)}.sheet.cxs .cx .card .btn-soft{background:var(--c-fill)}.sheet.cxs .cx .card .btn-text,.sheet.cxs .cx .card .btn-icon.plain,.sheet.cxs .cx .card .seg button{background:none}
+.sheet.cxs .cx .card .seg button.on{background:var(--c-card)}.sheet.cxs .cx .card .sw{background:var(--c-fill)}.sheet.cxs .cx .card .sw.on{background:var(--trn-a)}
 .sheet.cxs .cx .grid2{margin-bottom:0}
 /* workout: sticky progress, hint, stepper, logged sets (style guide) */
 .cx .prog{position:sticky;top:0;z-index:4;background:var(--c-bg);padding:calc(8px + env(safe-area-inset-top)) 4px 10px;margin:calc(-1 * env(safe-area-inset-top)) -4px 0}
@@ -752,24 +756,83 @@ function shActivity(){
    <div class="grid2"><select id="carType">${["Bike","Rower","Incline walk","Run","Assault bike","Swim","Other"].map(x=>`<option>${x}</option>`).join("")}</select><select id="carKind"><option value="z2">Zone 2</option><option value="int">Intervals</option><option value="oth">Other</option></select><input type="text" inputmode="numeric" autocomplete="off" id="carMin" placeholder="Minutes"><input type="text" inputmode="numeric" autocomplete="off" id="carHr" placeholder="Avg HR"></div>
    <button class="pri cta" id="carAdd">${ic("plus")} Add cardio</button>`;
 }
+// ---------- SETTINGS (Colour tiles, see mockups/settings.html) ----------
+const PHW={p1:["Build","Moderate weights, RPE 7: about 3 reps left in the tank.","Why: each cycle starts a bit lighter so form stays sharp and there is room to add weight in the weeks ahead."],
+ p2:["Push","A bit heavier, RPE 8: about 2 reps left.","Why: it builds on week 1. Small jumps week to week are what make you stronger."],
+ p3:["Peak","Heaviest week, RPE 8-9: 1-2 reps left.","Why: weeks 1 and 2 built up to this. Peak is where strength shows, then the deload lets you recover so the next cycle starts stronger."],
+ dl:["Deload","Lighter: about 85-90% of your last hard week's weights, fewer sets.","Why: muscles and joints catch up in the easy week. Skipping it stalls progress and raises injury risk."],
+ test:["Test week","Test squat, bench, deadlift, pull-ups, dips and a 2 km row.","Why: every 3rd cycle you measure progress, so the next cycles start from your real numbers."]};
+const foldOpen=k=>UI.folds&&UI.folds[k]?" open":"";
+const cxFold=(k,t,sub,body)=>`<details class="fold card" style="margin-top:10px" data-fold="${k}"${foldOpen(k)}><summary class="rowx"><span class="sp"><div class="t-label">${t}</div>${sub?`<div class="t-cap mut">${sub}</div>`:""}</span><span class="cd" style="color:var(--c-mut)">${ic("cd",18)}</span></summary>${body}</details>`;
+const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 function shSettings(){
-  const m=S.meta,tg=m.tg;
-  let h=sheetHead("Settings");
-  h+=`<h3>Program</h3><div class="card"><div class="row"><span class="sp">Cycle <b>${m.cyc}</b> · Week <b>${m.week}</b> of 4</span><span class="pill acc">${PHN[phase()]}</span></div>
-   <div class="seg5" style="margin-top:8px">${[1,2,3,4].map(w=>`<button class="${m.week===w?"on":""}" data-setweek="${w}">W${w}</button>`).join("")}</div>
-   <div class="grid2" style="margin-top:8px"><button data-cyc="-1">${ic("minus")} Cycle</button><button data-cyc="1">${ic("plus")} Cycle</button></div>
-   <div class="row" style="margin-top:16px"><span class="sp">Minimum mode<div class="mut small">2 full-body sessions a week</div></span><button class="${m.minMode?"on":""}" id="minT">${m.minMode?"On":"Off"}</button></div></div>`;
+  const m=S.meta,tg=m.tg,p=phase(),pw=PHW[p]||["","",""];
+  const ses=andList(rotation().map(k=>DAYS[k].t.replace(/ [AB]$/,"").replace(/ \(full body\)$/,"")));
+  const fld=(k,l)=>`<label class="fl">${l}<input class="in" type="text" inputmode="decimal" autocomplete="off" data-tg="${k}" value="${esc(tg[k])}"></label>`;
+  let h=`<div class="cx">${cxHead("Settings")}`;
+  h+=`<div class="sec t-h2" style="margin-top:6px">Program</div>
+   <div class="tile tile-trn"><div class="rowx"><span class="k sp">${ic("dumbbell",18)}Cycle ${m.cyc}</span><span class="badge trn">${esc(pw[0])}</span></div>
+    <div class="t-big" style="margin-top:10px">Week ${m.week}<span class="unit"> of 4</span></div>
+    <div class="pips" style="margin-top:12px">${[1,2,3,4].map(w=>`<i class="${w<=m.week?"y":""}"></i>`).join("")}</div>
+    <div class="t-sub" style="margin-top:12px">${esc(pw[1])}</div><div class="sub" style="margin-top:6px">${esc(pw[2])}</div></div>
+   <div class="card t-cap mut" style="margin-top:10px">Moves on by itself when you finish ${esc(ses)}. A missed day doesn't break the plan: the week waits for you.${m.minMode?" Minimum mode is on.":""}</div>
+   ${cxFold("adj","Adjust by hand","Only if the week or cycle is wrong",`
+    <div class="t-cap mut" style="margin-top:10px">Week</div>
+    <div class="seg" style="margin-top:4px">${[1,2,3,4].map(w=>`<button class="${m.week===w?"on":""}" data-setweek="${w}">W${w}</button>`).join("")}</div>
+    <div class="rowx" style="margin-top:12px"><span class="t-label sp">Cycle ${m.cyc}</span><button class="btn-soft" data-cyc="-1" aria-label="Previous cycle" ${m.cyc<=1?"disabled":""}>${ic("minus",18)}</button><button class="btn-soft" data-cyc="1" aria-label="Next cycle">${ic("plus",18)}</button></div>
+    <div class="rowx" style="margin-top:12px;min-height:44px"><span class="sp"><div class="t-label">Minimum mode</div><div class="t-cap mut">Busy week? 2 full-body sessions instead of 3.</div></span><button id="minT" class="sw ${m.minMode?"on":""}" role="switch" aria-checked="${!!m.minMode}" aria-label="Minimum mode"><i></i></button></div>`)}`;
+  h+=`<div class="sec t-h2">Daily targets</div>
+   <div class="card"><div class="rowx t-label" style="color:var(--food-i);gap:6px">${ic("utensils",18)}Food</div>
+    <div class="grid3" style="margin-top:8px">${fld("kcal","Calories")}${fld("p","Protein g")}${fld("c","Carbs g")}${fld("f","Fat g")}${fld("fb","Fibre g")}${fld("water","Water ml")}</div>
+    <div class="t-cap mut" style="margin-top:10px">7-day weight flat for 2 weeks: drop 150 kcal. Losing more than 0.8 kg a week: add 150.</div></div>
+   <div class="card" style="margin-top:10px"><div class="rowx t-label" style="color:var(--trn-i);gap:6px">${ic("steps",18)}Activity</div>
+    <div class="grid3" style="margin-top:8px">${fld("steps","Steps")}${fld("sleep","Sleep h")}${fld("gym","Gym / wk")}${fld("bjj","BJJ / wk")}${fld("cardio","Cardio min / wk")}</div></div>`;
+  h+=`<div class="sec t-h2">Supplements</div><div class="card flush">${(m.sup||[]).map(x=>`<div class="row" style="min-height:52px"><span class="ti sp" style="font-size:16px">${esc(x.n)}</span><button class="btn-icon plain" data-delsup="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${ic("x",18)}</button></div>`).join("")}
+   <div class="row"><input class="in sp" type="text" id="supNew" autocomplete="off" placeholder="Add a supplement"><button class="btn-soft" id="supAdd">Add</button></div></div>`;
   const th=uiPref().theme||"auto";
-  h+=`<h3>Appearance</h3><div class="card"><div class="seg5">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button class="${th===k?"on":""}" data-uitheme="${k}">${l}</button>`).join("")}</div><div class="mut small" style="margin-top:8px">Auto follows your iPhone setting.</div></div>`;
-  h+=`<h3>Daily targets</h3><div class="card"><div class="grid3">${[["kcal","Calories"],["p","Protein g"],["c","Carbs g"],["f","Fat g"],["fb","Fibre g"],["steps","Steps"],["cardio","Cardio min/wk"],["gym","Gym/wk"],["bjj","BJJ/wk"],["sleep","Sleep h"],["water","Water ml"]].map(([k,l])=>`<label class="f">${l}<input type="text" inputmode="decimal" autocomplete="off" data-tg="${k}" value="${tg[k]}"></label>`).join("")}</div>
-   <div class="mut small" style="margin-top:8px">If your 7-day weight hasn't moved in 2 weeks, drop 150 kcal. Losing more than 0.8 kg a week, add 150.</div></div>`;
-  h+=`<h3>Supplements</h3><div class="card" style="padding-top:4px">${(m.sup||[]).map(x=>`<div class="meal"><span class="sp">${esc(x.n)}</span><button class="ib" data-delsup="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${ic("x")}</button></div>`).join("")}<div class="row" style="margin-top:8px"><input type="text" id="supNew" autocomplete="off" placeholder="Add a supplement"><button id="supAdd">Add</button></div></div>`;
-  h+=`<h3>Backup</h3><div class="card"><div class="mut small">${DB.col?"Syncs to your account when signed in.":"Saved on this device only."} Status: ${esc(DB.state)}. Copy a backup now and then.</div><div class="row" style="margin-top:8px"><button id="copy">Copy backup</button><span class="mut small" id="copymsg"></span></div><details><summary>Restore from backup</summary><textarea id="restore" placeholder="Paste backup here"></textarea><button id="doRestore" style="margin-top:8px;width:100%">Restore</button></details></div>`;
-  h+=`<button style="width:100%;margin-top:8px" data-sheet="imp">Import data from Claude</button>`;
-  h+=`<h3>Guide</h3><details class="card guide"><summary style="margin-top:0;color:var(--tx)">How it works, sessions, cardio, food</summary>${guide()}</details>`;
+  h+=`<div class="sec t-h2">Appearance</div><div class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button class="${th===k?"on":""}" data-uitheme="${k}">${l}</button>`).join("")}</div><div class="t-cap mut" style="margin:6px 4px 0">Auto follows your iPhone setting.</div>`;
+  h+=`<div class="sec t-h2">Your data</div><div class="card"><div class="t-cap mut">${DB.col?`Syncs to your account when signed in. Status: ${esc(DB.state)}.`:"Saved on this device only."} Copy a backup to your Claude artifact now and then.</div>
+   <div class="rowx" style="margin-top:10px"><button class="btn-soft" id="copy">Copy backup</button><span class="t-cap good" id="copymsg"></span></div></div>
+   ${cxFold("rs","Restore from backup","Adds what's missing, keeps what you logged here",restoreBody())}
+   <div class="card flush" style="margin-top:10px"><button class="row" data-sheet="imp"><span class="bub">${ic("note",18)}</span><span class="sp"><div class="ti">Import from Claude</div><div class="su">Bloodwork and check-in values</div></span><span class="chev">${ic("cr",18)}</span></button></div>`;
+  h+=`<div class="sec t-h2">Guide</div>${guide()}</div>`;
   return h;
 }
-function shImport(){return sheetHead("Import data","Paste the code Claude gives you")+`<textarea id="impTxt" placeholder="Paste import code here" style="min-height:160px"></textarea><button class="pri cta" id="impGo">Import</button><div class="mut small">Adds bloodwork and check-in values. Nothing you already logged is overwritten, except a bloodwork entry with the same date.</div><div class="small" id="impMsg" style="margin-top:8px">${esc(UI.impMsg||"")}</div>`;}
+// restore: check first, then merge (keeps every day logged here) or replace all
+function restoreBody(){
+  const r=UI.rs;
+  if(r&&r.done)return `<div class="rowx good t-label" style="margin-top:10px;gap:6px">${ic("check",18)}<span class="sp">${esc(r.done)}</span></div><button class="btn-text" data-rsreset="1">Restore another</button>`;
+  if(r&&r.plan){const p=r.plan;
+    return `<div class="card" style="background:var(--c-fill);margin-top:10px;padding:14px"><div class="t-label">This backup has ${p.n} day${p.n===1?"":"s"}${p.n?`, ${esc(dMon(p.first))} to ${esc(dMon(p.last))}`:""}</div>
+     <div class="t-cap mut" style="margin-top:4px">${p.fresh?"Nothing is logged on this phone yet, so the whole backup is used.":`${p.add} day${p.add===1?"":"s"} will be added${p.wk?` and ${p.wk} workout${p.wk===1?"":"s"}`:""}.${p.keep?` ${p.keep} day${p.keep===1?"":"s"} you already logged here ${p.keep===1?"stays as it is":"stay as they are"}${p.keepT?", including today":""}.`:""} Your targets, supplements and program stay as they are here.`}</div></div>
+     <button class="btn" style="margin-top:12px" id="doRestore">${p.fresh?"Restore backup":p.add||p.wk?`Restore ${p.add} day${p.add===1?"":"s"}`:"Nothing new to add"}</button>
+     <details class="fold" style="margin-top:6px"><summary class="rowx t-cap mut"><span class="sp">Replace everything instead</span><span class="cd">${ic("cd",18)}</span></summary>
+      <div class="t-cap mut">Throws away everything on this phone and uses only the backup. Anything the backup doesn't have, like today's logs, is lost.</div>
+      <button class="btn-soft warn" style="width:100%;margin-top:8px" id="rsAll">Replace all with backup</button></details>
+     <button class="btn-text" data-rsreset="1">Paste a different backup</button>`;}
+  return `<textarea class="in" id="restore" style="margin-top:10px" placeholder="Paste backup here" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>${r&&r.err?`<div class="t-cap warn" style="margin-top:6px">${esc(r.err)}</div>`:""}<button class="btn-soft" style="width:100%;margin-top:10px" id="rsChk">Check backup</button>`;
+}
+function dayLogged(d){if(!d||typeof d!=="object")return false;for(const k in d){const v=d[k];if(k==="ci"){if(v&&typeof v==="object"&&Object.keys(v).some(j=>v[j]!==""&&v[j]!=null&&v[j]!==0))return true;}else if(Array.isArray(v)){if(v.length)return true;}else if(v&&typeof v==="object"){if(Object.keys(v).some(j=>v[j]))return true;}else if(v)return true;}return false;}
+function restorePlan(x){
+  const ds=Object.keys(x.days).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const fresh=!Object.keys(S.days).some(d=>dayLogged(S.days[d]))&&!Object.keys(S.wk).length;
+  let add=0,keep=0,keepT=false;
+  ds.forEach(d=>{if(dayLogged(S.days[d])){keep++;if(d===today())keepT=true;}else if(dayLogged(x.days[d]))add++;});
+  const wk=Object.keys(x.wk).filter(g=>!S.wk[g]).length;
+  return {n:ds.length,first:ds[0],last:ds[ds.length-1],add,keep,keepT,wk,fresh};
+}
+function restoreReplace(x){S=x;fixMeta();lsSave();persist("m2");for(const d in S.days)persist("d_"+d);for(const g in S.wk)persist(g);}
+function restoreMerge(x){
+  let add=0,keep=0,wk=0;
+  for(const d in x.days){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;if(dayLogged(S.days[d])){keep++;continue;}if(!x.days[d])continue;S.days[d]=x.days[d];if(dayLogged(x.days[d]))add++;persist("d_"+d);}
+  for(const g in x.wk){if(S.wk[g]||!x.wk[g])continue;S.wk[g]=x.wk[g];wk++;persist(g);}
+  const bl=x.meta&&Array.isArray(x.meta.blood)?x.meta.blood:[];let nb=0;
+  bl.forEach(b=>{if(b&&b.d&&!S.meta.blood.some(y=>y.d===b.d)){S.meta.blood.push(b);nb++;}});
+  if(nb){S.meta.blood.sort((a,c)=>a.d.localeCompare(c.d));persist("m2");}
+  lsSave();
+  return `Added ${add} day${add===1?"":"s"}${wk?`, ${wk} workout${wk===1?"":"s"}`:""}${nb?`, ${nb} bloodwork entr${nb===1?"y":"ies"}`:""}.${keep?` Kept ${keep} day${keep===1?"":"s"} you'd logged.`:""}`;
+}
+function shImport(){return `<div class="cx">${cxHead("Import data","Paste the code Claude gives you")}<textarea class="in" id="impTxt" placeholder="Paste import code here" style="min-height:160px" autocomplete="off" autocorrect="off" spellcheck="false"></textarea><button class="btn" style="margin-top:12px" id="impGo">Import</button><div class="t-cap mut" style="margin:10px 4px 0">Adds bloodwork and check-in values. Nothing you already logged is overwritten, except a bloodwork entry with the same date.</div><div class="t-label ${/could not/.test(UI.impMsg||"")?"warn":"good"}" id="impMsg" style="margin:10px 4px 0">${esc(UI.impMsg||"")}</div></div>`;}
 // additive import: {blood:[{d,...}], days:{"YYYY-MM-DD":{ci:{...}}}}
 function importData(x){
   let nb=0,nf=0;
@@ -778,46 +841,47 @@ function importData(x){
   return {nb,nf};
 }
 function guide(){
-  const m=S.meta,tg=m.tg;
-  let h=`<h2>How it works</h2><ul class="small">
-   <li>One 4-week cycle, repeated: Build (RPE 7), Push (RPE 8), Peak (RPE 8-9), Deload.</li>
-   <li>Every 3rd cycle the deload becomes a <b>test week</b>: squat, bench, deadlift, pull-ups, dips, 2 km row.</li>
-   <li>3 sessions in order: <b>Lower Strength, Upper Strength, Size + Power</b>. Do them on any days around BJJ.</li>
-   <li>Heavy lifts: when all sets hit the reps, add 2.5 kg (upper) or 5 kg (lower). Size work: reach the top of the rep range on every set, then add weight. The app suggests it.</li>
-   <li>RPE 7 = 3 reps left in the tank, 8 = 2 left, 9 = 1 left. Accessories stay at 1-2 left every week; the last set of small isolation moves goes to failure.</li>
-   <li>Deload week: about 85-90% of your last hard week's weights, fewer sets. The app suggests it.</li>
-   <li>A week moves on automatically once you finish its sessions, so missed days never break the plan.</li></ul>`;
-  ["L","L2","U","U2","S","S2"].forEach(k=>{const D=DAYS[k];h+=`<h2>${esc(D.t)} <span class="mut small">${D.dur}</span></h2><ul>${D.ex.map(e=>`<li class="small"><b>${esc(resolveName(k,e,gw(),null))}</b> <span class="mut">${esc(rxFor(e,phase())[2])}</span>${e.opt?" (optional)":""}</li>`).join("")}${(m.extra[k]||[]).filter(x=>!x.to).map(x=>`<li class="small">+ ${esc(x.n)} <span class="mut">${x.sets} x ${x.reps}</span></li>`).join("")}</ul>`;});
-  h+=`<h2>Cardio for your heart rate</h2><ul class="small">
-   <li><b>2 x zone 2 a week, 30-45 min:</b> bike, rower or incline walk. You can talk in full sentences (about 125-145 bpm).</li>
-   <li><b>No extra intervals while cutting:</b> BJJ sparring already does that job. Bike intervals are still in Add exercise if you want them.</li>
-   <li><b>Steps:</b> build from 6k to ${tg.steps/1000}k a day. Walks with your son count. A 20-min walk is about 2,500 steps.</li>
-   <li>BJJ is hard conditioning already - keep zone 2 genuinely easy.</li></ul>`;
-  h+=`<h2>Food rules for your bloodwork</h2><ul class="small">
-   <li>Protein at every meal. Turkey, chicken, eggs, fish, yogurt, cottage cheese.</li>
-   <li>Swap cured meats for turkey ham or chicken. Keep cheese to light feta, about 30 g a serving.</li>
-   <li>Fish twice a week (salmon, mackerel, sardines, tuna).</li>
-   <li>Fibre every day: oats, beans, lentils, chickpeas, vegetables. It lowers LDL.</li>
-   <li>Olive oil instead of butter or lard. Nuts as a snack, a small handful.</li>
-   <li>No alcohol from 13 Dec. Sweets: keep your every-other-day treat, about 200 kcal.</li>
-   <li>Last food by 8pm suits you - keep it.</li></ul>`;
+  const m=S.meta,tg=m.tg,ul=a=>`<ul class="gul t-sub">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  let h=cxFold("g1","How the program works","Cycles, weeks and why",ul([
+   "One 4-week cycle, repeated: <b>Build</b> (RPE 7), <b>Push</b> (RPE 8), <b>Peak</b> (RPE 8-9), <b>Deload</b>.",
+   `<span class="mut">Why: muscles and joints adapt between hard weeks. Getting a little heavier each week, then backing off for a week, keeps you progressing without stalling or getting hurt.</span>`,
+   "Every 3rd cycle the deload becomes a <b>test week</b>: squat, bench, deadlift, pull-ups, dips, 2 km row.",
+   "3 sessions in order: <b>Lower Strength, Upper Strength, Size + Power</b>. Do them on any days around BJJ.",
+   "Heavy lifts: when all sets hit the reps, add 2.5 kg (upper) or 5 kg (lower). Size work: reach the top of the rep range on every set, then add weight. The app suggests it.",
+   "RPE 7 = 3 reps left in the tank, 8 = 2 left, 9 = 1 left. Accessories stay at 1-2 left every week; the last set of small isolation moves goes to failure.",
+   "Deload week: about 85-90% of your last hard week's weights, fewer sets. The app suggests it.",
+   "A week moves on automatically once you finish its sessions, so missed days never break the plan."]));
+  h+=cxFold("g2","Sessions","Lower, Upper, Size + Power, A and B",["L","L2","U","U2","S","S2"].map(k=>{const D=DAYS[k];return `<div class="row-head">${esc(D.t)} <span class="t-cap">${D.dur}</span></div>`+ul(D.ex.map(e=>`<b>${esc(resolveName(k,e,gw(),null))}</b> <span class="mut">${esc(rxFor(e,phase())[2])}</span>${e.opt?" (optional)":""}`).concat((m.extra[k]||[]).filter(x=>!x.to).map(x=>`+ ${esc(x.n)} <span class="mut">${x.sets} x ${x.reps}</span>`)));}).join(""));
+  h+=cxFold("g3","Cardio","Zone 2, steps, BJJ",ul([
+   "<b>2 x zone 2 a week, 30-45 min:</b> bike, rower or incline walk. You can talk in full sentences (about 125-145 bpm).",
+   "<b>No extra intervals while cutting:</b> BJJ sparring already does that job. Bike intervals are still in Add exercise if you want them.",
+   `<b>Steps:</b> build from 6k to ${tg.steps/1000}k a day. Walks with your son count. A 20-min walk is about 2,500 steps.`,
+   "BJJ is hard conditioning already - keep zone 2 genuinely easy."]));
+  h+=cxFold("g4","Food rules","For your bloodwork",ul([
+   "Protein at every meal. Turkey, chicken, eggs, fish, yogurt, cottage cheese.",
+   "Swap cured meats for turkey ham or chicken. Keep cheese to light feta, about 30 g a serving.",
+   "Fish twice a week (salmon, mackerel, sardines, tuna).",
+   "Fibre every day: oats, beans, lentils, chickpeas, vegetables. It lowers LDL.",
+   "Olive oil instead of butter or lard. Nuts as a snack, a small handful.",
+   "No alcohol from 13 Dec. Sweets: keep your every-other-day treat, about 200 kcal.",
+   "Last food by 8pm suits you - keep it."]));
   const sample=["b1","l2","s1","s2","d2","s3"].map(id=>TPL.find(x=>x.id===id));const st={k:0,p:0};sample.forEach(x=>{st.k+=x.k;st.p+=x.p;});
-  h+=`<h2>Sample day</h2><ul class="small">${sample.map(x=>`<li>${esc(x.n)} <span class="mut">${x.k} kcal · ${x.p}P</span></li>`).join("")}</ul><div class="small">Total ~${st.k} kcal · ${st.p} g protein. Add a slice of bread or more rice on hard days.</div>`;
-  h+=`<h2>Batch cooking (Sun + Wed, ~1 h each)</h2><ul class="small">
-   <li>1 kg chicken breast grilled or baked - wraps and bowls for 3 days.</li>
-   <li>Big pot of rice or a tray of roast potatoes.</li>
-   <li>A pot of lean beef & bean chili (4 portions, freezes well).</li>
-   <li>Yogurt-garlic sauce and chopped salad veg in boxes.</li>
-   <li>Boil 6 eggs for quick snacks.</li></ul>`;
-  h+=`<h2>Check-in tips</h2><div class="small">Weigh after the toilet, before food, and type it in. Waist once a week.</div>`;
-  h+=`<h2>Garmin</h2><div class="small">Read steps, sleep and resting HR off your watch's morning summary and type them in. A daily 8:05 reminder in the iPhone Reminders app helps you remember the check-in.</div>`;
+  h+=cxFold("g5","Sample day and batch cooking",`About ${fmtN(st.k)} kcal, ${st.p} g protein`,`<div class="row-head">Sample day</div>`+ul(sample.map(x=>`${esc(x.n)} <span class="mut">${x.k} kcal · ${x.p} g protein</span>`))+`<div class="t-sub mut" style="margin-top:6px">Add a slice of bread or more rice on hard days.</div><div class="row-head">Batch cooking (Sun + Wed, about 1 h each)</div>`+ul([
+   "1 kg chicken breast grilled or baked - wraps and bowls for 3 days.",
+   "Big pot of rice or a tray of roast potatoes.",
+   "A pot of lean beef & bean chili (4 portions, freezes well).",
+   "Yogurt-garlic sauce and chopped salad veg in boxes.",
+   "Boil 6 eggs for quick snacks."]));
+  h+=cxFold("g6","Check-in tips","Weight, waist, Garmin",ul([
+   "Weigh after the toilet, before food, and type it in. Waist once a week.",
+   "Read steps, sleep and resting HR off your watch's morning summary and type them in. A daily 8:05 reminder in the iPhone Reminders app helps you remember the check-in."]));
   return h;
 }
 function renderSheet(){
   const sh=$("#sheet"),bg=$("#sheetBg");if(!sh)return;
   const f={checkin:shCheckin,activity:shActivity,settings:shSettings,sup:shSup,ex:shEx,addex:shAdd,imp:shImport,food:shFood,meal:shMeal}[UI.sheet];
   if(!f){if(sh.classList.contains("open")){sh.classList.remove("open");bg.classList.remove("open");document.body.classList.remove("lock");setTimeout(()=>{if(!UI.sheet)sh.innerHTML="";},320);}return;}
-  const y=sh.scrollTop;sh.classList.toggle("cxs",["ex","addex","food","meal","checkin"].includes(UI.sheet));sh.innerHTML=f();sh.classList.add("open");bg.classList.add("open");document.body.classList.add("lock");sh.scrollTop=y;
+  const y=sh.scrollTop;sh.classList.toggle("cxs",["ex","addex","food","meal","checkin","settings","imp"].includes(UI.sheet));sh.innerHTML=f();sh.classList.add("open");bg.classList.add("open");document.body.classList.add("lock");sh.scrollTop=y;
 }
 function openSheet(n){UI.sheet=n;render();const sh=$("#sheet");if(sh)sh.scrollTop=0;}
 function closeSheet(){UI.sheet=null;render();}
@@ -1325,7 +1389,7 @@ function onClick(ev){
   const b=ev.target.closest("button,[data-recent]");if(!b)return;const ds=b.dataset;
   if(ds.tab){if(ds.tab==="train")UI.trainHome=false;UI.scroll[UI.tab]=window.scrollY;const same=UI.tab===ds.tab;UI.tab=ds.tab;UI.open=null;UI.add=false;UI.sheet=null;render();window.scrollTo(0,same?0:(UI.scroll[ds.tab]||0));return;}
   if(ds.go){UI.trainHome=false;UI.tab=ds.go;UI.open=null;UI.sheet=null;render();window.scrollTo(0,0);return;}
-  if(ds.sheet){UI.impMsg="";if(ds.sheet==="food"){UI.fView="list";UI.fq="";UI.fEdit=false;UI.fDelSure=null;UI.nm=null;UI.mult=1;}openSheet(ds.sheet);return;}
+  if(ds.sheet){UI.impMsg="";if(ds.sheet==="settings")UI.rs=null;if(ds.sheet==="food"){UI.fView="list";UI.fq="";UI.fEdit=false;UI.fDelSure=null;UI.nm=null;UI.mult=1;}openSheet(ds.sheet);return;}
   if(ds.sheetclose){closeSheet();return;}
   if(ds.uitheme){setTheme(ds.uitheme);render();return;}
   if(ds.close){toast("Check-in saved");closeSheet();return;}
@@ -1429,10 +1493,13 @@ function onClick(ev){
   if(ds.ball){UI.bAll=!UI.bAll;render();return;}
   if(b.id==="bOpen"){UI.newBlood=true;render();return;}
   if(b.id==="bSave"){toast("Bloodwork saved ✓");const x={d:$("#bD").value||today()};let any=false;["tc","ldl","hdl","tg","alt"].forEach(k=>{const v=num($("#b_"+k).value);if(v>0){x[k]=v;any=true;}});if(!any)return;S.meta.blood.push(x);S.meta.blood.sort((a,c)=>a.d.localeCompare(c.d));UI.newBlood=false;persist("m2");render();return;}
-  if(b.id==="impGo"){const m=$("#impMsg");try{const x=JSON.parse($("#impTxt").value);const r=importData(x);UI.impMsg=m.textContent=`Imported ${r.nb} bloodwork entr${r.nb===1?"y":"ies"} and ${r.nf} check-in value${r.nf===1?"":"s"}.`;toast("Data imported");render();}catch(e){m.textContent="That code could not be read.";}return;}
+  if(b.id==="impGo"){const m=$("#impMsg");try{const x=JSON.parse($("#impTxt").value);const r=importData(x);UI.impMsg=m.textContent=`Imported ${r.nb} bloodwork entr${r.nb===1?"y":"ies"} and ${r.nf} check-in value${r.nf===1?"":"s"}.`;toast("Data imported");render();}catch(e){UI.impMsg="That code could not be read.";render();}return;}
   // backup (in Settings)
   if(b.id==="copy"){const txt=JSON.stringify(S);const m=$("#copymsg");try{navigator.clipboard.writeText(txt).then(()=>m.textContent="Copied",()=>{m.textContent="Copy blocked - long-press the box";showRaw(txt);});}catch(e){showRaw(txt);}return;}
-  if(b.id==="doRestore"){try{const x=JSON.parse($("#restore").value);if(x&&x.meta&&x.days&&x.wk){S=x;fixMeta();lsSave();persist("m2");for(const d in S.days)persist("d_"+d);for(const g in S.wk)persist(g);toast("Backup restored");render();}}catch(e){$("#restore").value="That backup could not be read.";}return;}
+  if(b.id==="rsChk"){let x=null;try{x=JSON.parse($("#restore").value);}catch(e){}if(x&&typeof x==="object"&&x.meta&&x.days&&x.wk&&typeof x.days==="object"&&typeof x.wk==="object")UI.rs={obj:x,plan:restorePlan(x)};else UI.rs={err:"That isn't a backup this app can read. Copy it again from your artifact, all of it."};render();return;}
+  if(b.id==="doRestore"){const r=UI.rs;if(!r||!r.obj)return;if(r.plan.fresh){restoreReplace(r.obj);UI.rs={done:"Backup restored."};}else UI.rs={done:restoreMerge(r.obj)};toast("Backup restored");render();return;}
+  if(b.id==="rsAll"){const r=UI.rs;if(!r||!r.obj)return;restoreReplace(r.obj);UI.rs={done:"Replaced everything with the backup."};toast("Backup restored");render();return;}
+  if(ds.rsreset){UI.rs=null;render();return;}
 }
 document.addEventListener("click",ev=>{UI.ev=true;try{onClick(ev);}finally{UI.ev=false;}});
 $("#sheetBg").addEventListener("click",()=>{UI.ev=true;try{closeSheet();}finally{UI.ev=false;}});
@@ -1461,7 +1528,7 @@ document.addEventListener("change",ev=>{UI.ev=true;try{
   if(ev.target.dataset&&ev.target.dataset.tg)toast("Target saved ✓");}finally{UI.ev=false;}});
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter"||ev.target.id!=="fq")return;const q=(UI.fq||"").trim();if(!q)return;ev.preventDefault();
   if(foodPool().some(m=>m.n.trim().toLowerCase()===q.toLowerCase()))return;UI.ev=true;try{nmInit(q);UI.fView="new";render();}finally{UI.ev=false;}});
-document.addEventListener("toggle",ev=>{if(ev.target.id==="libD")UI.libOpen=ev.target.open;if(ev.target.id==="moreD")UI.moreOpen=ev.target.open;},true);
+document.addEventListener("toggle",ev=>{const fk=ev.target.dataset&&ev.target.dataset.fold;if(fk){UI.folds=UI.folds||{};UI.folds[fk]=ev.target.open;}if(ev.target.id==="libD")UI.libOpen=ev.target.open;if(ev.target.id==="moreD")UI.moreOpen=ev.target.open;},true);
 document.addEventListener("pointermove",ev=>{const s=ev.target.closest&&ev.target.closest("svg[data-chart]");if(s)chartHover(s,ev);});
 document.addEventListener("pointerdown",ev=>{const s=ev.target.closest&&ev.target.closest("svg[data-chart]");if(s)chartHover(s,ev);});
 // keyboard: hide tab bar + timer while typing, keep the field visible, run any render that waited
