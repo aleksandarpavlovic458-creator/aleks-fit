@@ -455,7 +455,7 @@ const TPL=[
  {id:"t4",n:"Non-alcoholic beer 0.5 L",k:100,p:1,cb:22,f:0,fb:0,i:"Good swap - check the label"}
 ];
 const ALC_START="2026-12-13";
-const DEF_META={v:2,cyc:1,week:1,rot:0,active:null,minMode:false,
+const DEF_META={v:2,cyc:1,week:1,rot:0,active:null,minMode:false,wkMon:"",
  tg:{kcal:2500,p:185,c:270,f:75,fb:30,steps:8000,cardio:90,gym:3,bjj:3,sleep:7.5,water:3000},
  ov:{},extra:{},my:[],tests:[],baseRHR:62,
  blood:[{d:"2026-10-17",tc:6.3,ldl:4.2,hdl:1.24,tg:1.9,alt:46,glu:5.2}],
@@ -527,7 +527,19 @@ const gw=()=>(S.meta.cyc-1)*4+S.meta.week;
 function rotation(){return isTest()?["TA","TB"]:S.meta.minMode?["M1","M2"]:["L","U","S"];}
 const SLOT={L2:"L",U2:"U",S2:"S"};const slotOf=t=>SLOT[t]||t;
 // sessions done in the current cycle-week, by slot (Lower A and B both count as Lower)
-function doneSlots(){return new Set(wkList().filter(w=>w.done&&w.c===S.meta.cyc&&w.wk===S.meta.week).map(w=>slotOf(w.type)));}
+// calendar weeks: sessions done this Monday-to-Sunday week, by slot (Lower A and B both count as Lower)
+const thisWk=w=>w.done&&w.date>=weekStart(today());
+function doneSlots(){return new Set(wkList().filter(thisWk).map(w=>slotOf(w.type)));}
+function weekDone(){const d=doneSlots();return rotation().every(x=>d.has(x));}
+// the program week moves on every Monday. After 2+ calendar weeks with no gym session, start a fresh cycle at week 1.
+function calSync(){const m=S.meta,cur=weekStart(today());
+  if(!m.wkMon||m.wkMon>cur){m.wkMon=cur;persist("m2");return;}
+  if(m.wkMon===cur)return;
+  const done=wkList().filter(w=>w.done),empty=d=>!done.some(w=>w.date>=d&&w.date<addD(d,7));
+  if(empty(addD(cur,-7))&&empty(addD(cur,-14))){if(m.week!==1){m.cyc++;m.week=1;}m.rot=0;}
+  else{let n=Math.round(diffD(m.wkMon,cur)/7);while(n-->0)advanceWeek();}
+  m.wkMon=cur;persist("m2");}
+function nextWkTxt(){const m=S.meta,w=m.week>=4?1:m.week+1,c=m.week>=4?m.cyc+1:m.cyc;return phTxt(w===4?(c%3===0?"test":"dl"):"p"+w).split(",")[0]+" week starts Monday";}
 function nextType(){const r=rotation(),d=doneSlots(),left=r.filter(x=>!d.has(x));return left.length?left[0]:r[S.meta.rot%r.length];}
 function rxFor(e,ph){if(e.rx.fixed)return e.rx.fixed;if(e.rx.test)return e.rx.test;return e.rx[ph==="test"?"dl":ph];}
 function wkList(){return Object.keys(S.wk).map(id=>Object.assign({id},S.wk[id])).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));}
@@ -616,7 +628,7 @@ const TABS=[["today","Today","tgrid"],["train","Train","tdumb"],["food","Food","
 const TITLES={today:"Today",train:"Train",food:"Food",stats:"Progress"};
 // true while the user is typing in a field: background renders wait until they leave it
 function typing(){const a=document.activeElement;if(!a)return false;return (a.tagName==="INPUT"&&a.type!=="checkbox")||a.tagName==="TEXTAREA"||a.tagName==="SELECT";}
-function render(){
+function render(){calSync();
   if(!UI.ev&&typing()){UI.pend=true;return;}
   UI.pend=false;const y=window.scrollY;
   $("#tabs").innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}" class="${UI.tab===k?"on":""}">${ic(i,22)}<span>${l}</span>${k==="train"&&S.meta.active?'<span class="dot"></span>':""}</button>`).join("");
@@ -667,7 +679,7 @@ function vToday(){
   let pa=null;
   if(act)pa={t:"Continue "+DAYS[act.type].t,go:"train"};
   else if(!d.ci.w&&isT)pa={t:"Morning check-in",sheet:"checkin"};
-  else if(!trainedToday&&isT)pa={t:"Start "+DAYS[nextType()].t,go:"train"};
+  else if(!trainedToday&&isT&&!weekDone())pa={t:"Start "+DAYS[nextType()].t,go:"train"};
   else if(t.p<tg.p-10)pa={t:`Log food, ${Math.round(tg.p-t.p)} g protein to go`,go:"food"};
   let h=`<header class="hdr"><div class="sp"><div class="t-title">${isT?"Today":esc(nice(s))}</div><div class="t-label mut" style="margin-top:4px">${isT?esc(longDate(s)):"Past day"}</div></div>
    <button class="btn-icon" data-dnav="-1" aria-label="Previous day">${ic("cl",22)}</button><button class="btn-icon" data-dnav="1" ${isT?"disabled":""} aria-label="Next day">${ic("cr",22)}</button><button class="btn-icon" data-sheet="settings" aria-label="Settings">${ic("gear",22)}</button></header>`;
@@ -697,8 +709,9 @@ function vToday(){
   if(act&&!act.done&&isT){tt=DAYS[act.type].t;ts="In progress";}
   else if(gymToday.length){tt=gymToday.map(w=>DAYS[w.type].t).join(" + ");ts=acts.length?"Plus "+acts.join(", "):"";}
   else if(acts.length){tt=acts.join(", ");ts="";}
+  else if(isT&&weekDone()){tt="Week done";ts=nextWkTxt();}
   else{tt=isT?nt.t:"Rest day";ts=isT?"Up next, "+nt.dur:"Nothing logged";}
-  if(trainedToday&&isT&&!(act&&!act.done))ts=(ts?ts+". ":"")+"Next: "+nt.t+", "+nt.dur;
+  if(trainedToday&&isT&&!(act&&!act.done))ts=(ts?ts+". ":"")+(weekDone()?"Week done. "+nextWkTxt():"Next: "+nt.t+", "+nt.dur);
   const pip=(n,g)=>`<div class="pips" style="margin-top:6px">${Array.from({length:Math.min(7,Math.max(1,g))},(_,i)=>`<i class="${i<n?"y":""}"></i>`).join("")}</div>`;
   const wc=(k,n,g,u)=>`<div><div class="t-cap soft">${k}</div><div class="t-num ${n>=g?"good":""}">${n}<span class="unit s"> / ${g}${u||""}</span></div>${pip(n,g)}</div>`;
   const tdy=today(),G=wkList().filter(w=>w.done);let cols="";
@@ -782,7 +795,7 @@ function shSettings(){
     <div class="t-big" style="margin-top:10px">Week ${m.week}<span class="unit"> of 4</span></div>
     <div class="pips" style="margin-top:12px">${[1,2,3,4].map(w=>`<i class="${w<=m.week?"y":""}"></i>`).join("")}</div>
     <div class="t-sub" style="margin-top:12px">${esc(pw[1])}</div><div class="sub" style="margin-top:6px">${esc(pw[2])}</div></div>
-   <div class="card t-cap mut" style="margin-top:10px">Moves on by itself when you finish ${esc(ses)}. A missed day doesn't break the plan: the week waits for you.${m.minMode?" Minimum mode is on.":""}</div>
+   <div class="card t-cap mut" style="margin-top:10px">Moves on every Monday, with the calendar. Do ${esc(ses)} in any order during the week. A session you miss is dropped, not carried over. After two weeks or more without the gym, it starts a fresh cycle at Build.${m.minMode?" Minimum mode is on.":""}</div>
    ${cxFold("adj","Adjust by hand","Only if the week or cycle is wrong",`
     <div class="t-cap mut" style="margin-top:10px">Week</div>
     <div class="seg" style="margin-top:4px">${[1,2,3,4].map(w=>`<button class="${m.week===w?"on":""}" data-setweek="${w}">W${w}</button>`).join("")}</div>
@@ -853,7 +866,7 @@ function guide(){
    "One 4-week cycle, repeated: <b>Build</b> (RPE 7), <b>Push</b> (RPE 8), <b>Peak</b> (RPE 8-9), <b>Deload</b>.",
    `<span class="mut">Why: muscles and joints adapt between hard weeks. Getting a little heavier each week, then backing off for a week, keeps you progressing without stalling or getting hurt.</span>`,
    "Every 3rd cycle the deload becomes a <b>test week</b>: squat, bench, deadlift, pull-ups, dips, 2 km row.",
-   "3 sessions in order: <b>Lower Strength, Upper Strength, Size + Power</b>. Do them on any days around BJJ.",
+   "3 sessions each calendar week (Monday to Sunday): <b>Lower Strength, Upper Strength, Size + Power</b>. Do them on any days around BJJ. Every Monday the next week starts, and a missed session is dropped.",
    "Heavy lifts: when all sets hit the reps, add 2.5 kg (upper) or 5 kg (lower). Size work: reach the top of the rep range on every set, then add weight. The app suggests it.",
    "RPE 7 = 3 reps left in the tank, 8 = 2 left, 9 = 1 left. Accessories stay at 1-2 left every week; the last set of small isolation moves goes to failure.",
    "Deload week: about 85-90% of your last hard week's weights, fewer sets. The app suggests it.",
@@ -968,20 +981,24 @@ function vTrainList(act){
   let h=`<header class="hdr"><div class="sp"><div class="t-title">Train</div><div class="t-label mut" style="margin-top:4px">Cycle ${S.meta.cyc}, week ${S.meta.week} of 4. ${esc(phTxt(phase()))}${S.meta.minMode?". Minimum mode":""}</div></div><button class="btn-icon" data-sheet="settings" aria-label="Settings">${ic("gear",22)}</button></header>`;
   if(act)h+=`<section class="card rowx" style="margin-bottom:10px"><span class="bub trn">${ic("tdumb",18)}</span><span class="sp"><div class="t-label">${esc(DAYS[act.type].t)}</div><div class="t-cap mut">${act.done?"Editing "+esc(nice(act.date)):"In progress"}</div></span><button class="btn-soft" data-resume="1">${act.done?"Back to editing":"Continue"}</button></section>`;
   if(isTest())h+=`<div class="card t-sub" style="margin-bottom:10px">Test week. Two short test sessions replace the deload. Results show up in Progress.</div>`;
-  const cur=busy&&act.type===ver;
-  h+=`<section class="tile tile-trn" aria-label="Next session"><div class="k">Up next</div>
+  const cur=busy&&act.type===ver,wd=weekDone()&&!busy;
+  if(wd)h+=`<section class="tile tile-trn" aria-label="This week"><div class="k">This week</div>
+    <div class="rowx" style="align-items:flex-start;margin-top:6px"><div class="sp"><div class="t-h1">Week done</div><div class="sub">All ${rot.length} gym sessions done. ${esc(nextWkTxt())}, starting with ${esc(DAYS[rot[0]].t)}.</div></div>
+    ${cxRing("trWeek",doneRot,rot.length,"trn",84,10,`<div style="text-align:center;line-height:1"><div class="t-num">${doneRot}<span class="unit s">/${rot.length}</span></div><div class="t-tiny soft" style="margin-top:2px">gym</div></div>`)}</div>
+    <div class="t-cap soft" style="margin-top:10px">Want an extra session? Pick one under Start another.</div></section>`;
+  else h+=`<section class="tile tile-trn" aria-label="Next session"><div class="k">Up next</div>
     <div class="rowx" style="align-items:flex-start;margin-top:6px"><div class="sp"><div class="t-h1">${esc(ni.t)}</div><div class="sub">${esc(ni.dur)}, ${D.ex.length} exercises${mains.length?`. ${esc(mains.join(" and "))} ${mains.length>1?"are the main lifts":"is the main lift"}`:""}</div></div>
     ${cxRing("trWeek",doneRot,rot.length,"trn",84,10,`<div style="text-align:center;line-height:1"><div class="t-num">${doneRot}<span class="unit s">/${rot.length}</span></div><div class="t-tiny soft" style="margin-top:2px">gym</div></div>`)}</div>
     ${vs.length>1?`<div class="seg" style="margin-top:14px;background:color-mix(in srgb,var(--trn-i) 10%,transparent)">${vs.map((x,i)=>`<button class="${x===ver?"on":""}" data-trver="${x}">Version ${i?"B":"A"}</button>`).join("")}</div>`:""}
     <div class="t-sub" style="margin-top:10px;line-height:1.55">${esc(names.join(", "))}</div>
     <button class="btn" style="margin-top:14px" ${cur?`data-resume="1"`:`data-start="${ver}"`}>${ic("tdumb",22)}<span class="ti">${cur?"Continue":"Start"} ${esc(ni.t)}</span></button></section>`;
-  const wk=wkList().filter(w=>w.done&&w.c===S.meta.cyc&&w.wk===S.meta.week);
+  const wk=wkList().filter(thisWk);
   const doneRow=w=>`<div class="row"><span class="bub trn">${ic("check",18)}</span><span class="sp"><div class="ti">${esc(DAYS[w.type].t)}</div><div class="su">${esc(nice(w.date))}, ${loggedN(w)} exercises</div></span><button class="btn-soft" data-reopen="${w.id}">Edit</button></div>`;
   h+=`<div class="sec t-h2"><span class="sp">This week</span><span class="t-cap mut">${doneRot} of ${rot.length} gym sessions</span></div><div class="card flush">
-    ${wk.map(doneRow).join("")}${rot.filter(x=>!d0.has(x)).map(x=>`<div class="row"><span class="bub">${ic("tdumb",18)}</span><span class="sp"><div class="ti">${esc(slotInfo(x).t)}</div><div class="su">Not done yet</div></span>${x===nt?'<span class="badge quiet">Next</span>':""}</div>`).join("")}</div>`;
-  const earlier=wkList().filter(w=>w.done&&!(w.c===S.meta.cyc&&w.wk===S.meta.week)).slice(-6).reverse();
-  if(earlier.length)h+=`<div class="sec t-h2">Earlier</div><div class="card flush">${earlier.map(w=>`<div class="row"><span class="sp"><div class="ti">${esc(DAYS[w.type].t)}</div><div class="su">${esc(nice(w.date))}, cycle ${w.c}, week ${w.wk}</div></span><button class="btn-soft" data-reopen="${w.id}">Edit</button></div>`).join("")}</div>`;
-  const others=["L","L2","U","U2","S","S2","M1","M2","TA","TB"].filter(x=>x!==nt);
+    ${wk.map(doneRow).join("")}${rot.filter(x=>!d0.has(x)).map(x=>`<div class="row"><span class="bub">${ic("tdumb",18)}</span><span class="sp"><div class="ti">${esc(slotInfo(x).t)}</div><div class="su">Not done yet</div></span>${x===nt&&!wd?'<span class="badge quiet">Next</span>':""}</div>`).join("")}</div>`;
+  const earlier=wkList().filter(w=>w.done&&!thisWk(w)).slice(-6).reverse();
+  if(earlier.length)h+=`<div class="sec t-h2">Earlier</div><div class="card flush">${earlier.map(w=>`<div class="row"><span class="sp"><div class="ti">${esc(DAYS[w.type].t)}</div><div class="su">${esc(nice(w.date))}${w.c&&w.wk?`, cycle ${w.c}, week ${w.wk}`:""}</div></span><button class="btn-soft" data-reopen="${w.id}">Edit</button></div>`).join("")}</div>`;
+  const others=["L","L2","U","U2","S","S2","M1","M2","TA","TB"].filter(x=>wd||x!==nt);
   h+=`<div class="sec t-h2">Start another</div><div class="card flush">${others.map(x=>{const s=slotInfo(x),c=busy&&act.type===x;
     return `<button class="row" ${c?'data-resume="1"':`data-start="${x}"`}><span class="bub">${ic(x[0]==="T"?"flame":x[0]==="M"?"clock":"tdumb",18)}</span><span class="sp"><div class="ti">${esc(c?"Continue "+s.t:s.t)}</div><div class="su">${esc(s.dur)}. ${esc(s.desc)}</div></span><span class="chev">${ic("cr",18)}</span></button>`;}).join("")}</div>`;
   return h;
@@ -1396,8 +1413,6 @@ function finishWorkout(){
   const wasDone=w.done;w.done=true;w.notes=($("#wnotes")||{}).value||w.notes;
   if(!wasDone&&w.c===S.meta.cyc&&w.wk===S.meta.week){
     S.meta.rot++;
-    const d=doneSlots();
-    if(rotation().every(x=>d.has(x)))advanceWeek();
   }
   S.meta.active=null;persist(id);persist("m2");
 }
