@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Aleks Fit - Training, Food & Stats</title>
-<meta name="claude:search" content="A personal fitness tracker with a dark iPhone-style look. You log a morning check-in, gym sets, BJJ and cardio sessions, meals and protein, then see weekly rings, a week strip, weight and strength charts. Similar to a workout logger combined with a calorie and habit tracker.">
+<meta name="claude:search" content="A personal fitness tracker for iPhone with a light, rounded look and soft colour tiles, plus a matching dark mode. You log a morning check-in, gym sets, BJJ and cardio sessions, meals, protein and water, then see weekly rings, a week strip, weight and strength trends. Similar to a workout logger combined with a calorie and habit tracker.">
 <style>
 :root{--r:12px;--bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--card3:#3A3A3C;--line:rgba(84,84,88,.65);--tx:#fff;--mut:#98989F;--ph:#636366;--acc:#0A84FF;--ok:#30D158;--onok:#000;--warn:#FF9F0A;--bad:#FF9F0A;--tabbg:rgba(22,22,24,.9);--dim:rgba(0,0,0,.55);--sh:0 8px 24px rgba(0,0,0,.5);color-scheme:dark}
 @media (prefers-color-scheme:light){:root{--bg:#F2F2F7;--card:#FFFFFF;--card2:#EEEEF3;--card3:#E3E3E8;--line:rgba(60,60,67,.22);--tx:#000;--mut:#6C6C70;--ph:#A1A1A6;--acc:#007AFF;--ok:#248A3D;--onok:#fff;--warn:#C25E00;--bad:#C25E00;--tabbg:rgba(249,249,249,.92);--dim:rgba(0,0,0,.3);--sh:0 8px 24px rgba(0,0,0,.15);color-scheme:light}}
@@ -151,7 +151,7 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 .cx .card{background:var(--c-card);border-radius:24px;padding:16px;margin:0}
 /* buttons */
 .cx .btn{min-height:52px;padding:0 20px;border-radius:16px;background:var(--c-ink);color:var(--c-on-ink);font-size:17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
-.cx .btn-soft{min-height:44px;padding:0 16px;border-radius:16px;background:var(--c-fill);color:var(--c-ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cx .btn-soft{min-width:44px;min-height:44px;padding:0 16px;border-radius:16px;background:var(--c-fill);color:var(--c-ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .cx .btn-onTile{min-height:44px;padding:0 16px;border-radius:999px;background:var(--c-card);color:inherit;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cx .btn-onTile.sq{width:44px;padding:0;flex:0 0 44px}
 .cx .btn-onTile{white-space:nowrap}
@@ -160,7 +160,7 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 /* badges */
 .cx .badge{height:30px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:var(--c-on-ink);white-space:nowrap;background:var(--c-ink)}
 .cx .badge .ic{width:15px;height:15px;stroke-width:3.4}
-.cx .badge.food{background:var(--food-i);color:var(--food)}.cx .badge.pro{background:var(--pro-a);color:var(--c-badge-on)}.cx .badge.wat{background:var(--wat-a);color:var(--c-badge-on)}.cx .badge.trn{background:var(--trn-a);color:var(--c-badge-on)}
+.cx .badge.food{background:var(--food-i);color:var(--food)}.cx .badge.pro{background:var(--pro-a);color:var(--c-badge-on)}.cx .badge.wat{background:var(--wat-i);color:var(--wat)}.cx .badge.trn{background:var(--trn-i);color:var(--trn)}
 .cx .pop{transform:scale(0) rotate(-12deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1) .9s}
 .cx.go .pop{transform:none}
 /* progress */
@@ -178,7 +178,7 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 /* switch */
 .cx .sw{width:51px;height:31px;border-radius:16px;background:var(--c-fill);position:relative;flex:0 0 51px;transition:background .2s;display:block}
 .cx .sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
-.cx .sw.on{background:var(--trn-a)}.cx .sw.on i{transform:translateX(20px)}
+.cx .sw::after{content:"";position:absolute;inset:-7px -6px}.cx .sw.on{background:var(--trn-a)}.cx .sw.on i{transform:translateX(20px)}
 .cx .sw::after{content:"";position:absolute;inset:-7px -4px}
 /* today: week grid in the train tile, body card */
 .cx .days{display:grid;grid-template-columns:34px repeat(7,1fr);gap:4px 6px;margin-top:16px;align-items:center}
@@ -204,9 +204,9 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 .cx .bub.trn{background:var(--trn);color:var(--trn-i)}
 .cx .badge.quiet{background:var(--c-fill);color:var(--c-mut)}
 .cx .btn-icon.plain{background:none}
-.cx .btn-text{min-height:44px;padding:0 4px;font-size:16px;font-weight:800;color:var(--c-ink);display:inline-flex;align-items:center;gap:4px}
+.cx .btn-text{min-width:44px;justify-content:center;min-height:44px;padding:0 4px;font-size:16px;font-weight:800;color:var(--c-ink);display:inline-flex;align-items:center;gap:4px}
 .cx .seg{display:flex;background:var(--c-fill);border-radius:16px;padding:3px;gap:2px}
-.cx .seg button{flex:1;min-height:40px;border-radius:13px;font-size:15px;font-weight:800;color:var(--c-mut)}
+.cx .seg button{flex:1;min-height:44px;border-radius:13px;font-size:15px;font-weight:800;color:var(--c-mut)}
 .cx .seg button.on{background:var(--c-card);color:var(--c-ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .cx .in{font:inherit;font-size:17px;font-weight:600;color:var(--c-ink);background:var(--c-fill);border:0;border-radius:16px;min-height:48px;padding:12px 14px;width:100%;outline:none;-webkit-appearance:none;appearance:none;margin:0}
 .cx .in::placeholder{color:var(--c-ph)}
@@ -1279,14 +1279,14 @@ function vStats(){
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><div><div class="t-cap soft">BJJ</div><div class="t-label">${s.bjj} / ${tg.bjj}</div>${pip(s.bjj,tg.bjj)}</div><div><div class="t-cap soft">Zone 2</div><div class="t-label">${s.z2} / 2</div>${pip(s.z2,2)}</div></div>
    <div class="sub" style="margin-top:10px">Cardio ${s.cardio} / ${tg.cardio} min</div></section>`;
   h+=`<section class="tile tile-pro" aria-label="Protein this week"><div class="k">Protein</div>
-   <div style="margin-top:10px">${cxRing("spring",s.pDays,s.logged||1,"pro",56,9,`<span class="t-cap">${s.logged?s.pDays+"/"+s.logged:"–"}</span>`)}</div>
+   <div class="rowx" style="margin-top:10px;gap:10px">${cxRing("spring",s.pDays,s.logged||1,"pro",56,9,`<span class="t-cap">${s.logged?s.pDays+"/"+s.logged:"–"}</span>`)}<span class="t-cap soft">days at goal</span></div>
    ${pNow!=null?`<div class="t-big" style="margin-top:8px">${fmtN(pNow)}<span class="unit"> g</span></div><div class="sub">a day${usual(pWas!=null?fmtN(pWas):null)}</div>`:`<div class="sub" style="margin-top:8px">No food logged yet</div>`}</section>`;
   h+=`<section class="tile tile-food" aria-label="Calories this week"><div class="k">Food</div>
-   <div class="t-big" style="margin-top:10px">${s.kDays}<span class="unit"> / ${s.logged}</span></div><div class="sub">days on target</div>
-   <div style="margin-top:12px">${cxBar("skbar",s.logged?s.kDays/s.logged*100:0)}</div><div class="sub" style="margin-top:8px">${kNow!=null?fmtN(kNow)+" kcal a day":"No food logged yet"}</div></section>`;
+   <div class="t-big" style="margin-top:10px">${s.kDays}<span class="unit"> / ${s.logged}</span></div><div class="sub">days within 10% of ${fmtN(tg.kcal)} kcal</div>
+   <div style="margin-top:12px">${cxBar("skbar",s.logged?s.kDays/s.logged*100:0)}</div><div class="sub" style="margin-top:8px">${kNow!=null?fmtN(kNow)+" kcal a day"+(kNow<tg.kcal*0.9?", under":kNow>tg.kcal*1.1?", over":""):"No food logged yet"}</div></section>`;
   const wp=wNow!=null?Math.min(100,wNow/wt*100):0,wq=cxFrom("swlvl");UI.cxn.swlvl=wp;
   h+=`<section class="tile tile-wat" aria-label="Water this week"><div class="lvl" style="height:${wq}%" data-h="${wp}"></div><div class="k">Water</div>
-   ${wNow!=null?`<div class="t-big" style="margin-top:10px">${fmtL(wNow).replace(" L","")}<span class="unit"> L</span></div><div class="sub">a day${usual(wWas!=null?fmtL(wWas):null)}</div>`:`<div class="sub" style="margin-top:10px">No water logged yet</div>`}</section></div>`;
+   ${wNow!=null?`<div class="t-big" style="margin-top:10px">${fmtL(wNow).replace(" L","")}<span class="unit"> L</span></div><div class="sub">a day${usual(wWas!=null?(Math.round(wWas/100)/10)+"\u00a0L":null)}</div>`:`<div class="sub" style="margin-top:10px">No water logged yet</div>`}</section></div>`;
   // body
   h+=`<div class="sec"><span class="t-h2 sp">Body</span></div>`+weightCard()+trendRows();
   h+=strengthCard()+bloodCard();

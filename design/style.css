@@ -123,7 +123,7 @@ details.fold .cd{transition:transform .2s}details.fold[open]>summary .cd{transfo
 .btn{min-height:52px;padding:0 20px;border-radius:var(--r-ctl);background:var(--ink);color:var(--on-ink);font-size:17px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
 .btn.full{width:100%}
 .btn:active{transform:scale(.98)}
-.btn-soft{min-height:44px;padding:0 16px;border-radius:var(--r-ctl);background:var(--fill);color:var(--ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-soft{min-width:44px;min-height:44px;padding:0 16px;border-radius:var(--r-ctl);background:var(--fill);color:var(--ink);font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-soft:active{transform:scale(.96)}
 .btn-onTile{min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--card);color:inherit;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .btn-onTile:active{transform:scale(.95)}
@@ -131,14 +131,14 @@ details.fold .cd{transition:transform .2s}details.fold[open]>summary .cd{transfo
 .btn-icon.plain{background:none}
 .btn-icon.ink{background:var(--ink);color:var(--on-ink)}
 .btn-soft.warn{color:var(--warn)}
-.btn-text{min-height:44px;padding:0 4px;font-size:16px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+.btn-text{min-width:44px;justify-content:center;min-height:44px;padding:0 4px;font-size:16px;font-weight:800;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 
 /* ---------- badge (status pill) ---------- */
 .badge{height:30px;padding:0 10px;border-radius:var(--r-pill);display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;color:var(--on-ink);white-space:nowrap;background:var(--ink)}
 .badge .ic{width:15px;height:15px;stroke-width:3.4}
-.badge.food{background:var(--food-i);color:var(--food)}.badge.pro{background:var(--pro-a)}.badge.wat{background:var(--wat-a)}.badge.trn{background:var(--trn-a)}
-:root[data-theme=dark] .badge:is(.pro,.wat,.trn),.theme-dark .badge:is(.pro,.wat,.trn){color:#000}
-.theme-light .badge:is(.pro,.wat,.trn){color:#fff}
+.badge.food{background:var(--food-i);color:var(--food)}.badge.pro{background:var(--pro-a)}.badge.wat{background:var(--wat-i);color:var(--wat)}.badge.trn{background:var(--trn-i);color:var(--trn)}
+:root[data-theme=dark] .badge.pro,.theme-dark .badge.pro{color:#000}
+.theme-light .badge.pro{color:#fff}
 .badge.quiet{background:var(--fill);color:var(--mut)}
 .pop{transform:scale(0) rotate(-12deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .go .pop{transform:none;transition-delay:1.1s}
@@ -170,10 +170,11 @@ textarea.in{min-height:120px;padding:12px 14px;line-height:1.35;resize:vertical;
 /* search field: leading icon inside the input */
 .srch{position:relative}.srch .in{padding-left:44px}.srch .ic{position:absolute;left:14px;top:15px;color:var(--ph);pointer-events:none}
 .seg{display:flex;background:var(--fill);border-radius:var(--r-ctl);padding:3px;gap:2px}
-.seg button{flex:1;min-height:40px;border-radius:13px;font-size:15px;font-weight:800;color:var(--mut)}
+.seg button{flex:1;min-height:44px;border-radius:13px;font-size:15px;font-weight:800;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .sw{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:0 0 51px;transition:background .2s}
 .sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw::after{content:"";position:absolute;inset:-7px -6px}
 .sw.on{background:var(--good)}.sw.on i{transform:translateX(20px)}
 .sw::after{content:"";position:absolute;inset:-7px -4px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.chips::-webkit-scrollbar{display:none}
