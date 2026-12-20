@@ -2,6 +2,8 @@
 
 Mockup: `mockups/checkin-health.html` (not committed).
 
+> **Removed on 2026-12-20.** Building the Shortcut was too much setup for three numbers that are easy to type. The real need (remembering the check-in) is met by a daily 8:05 iOS reminder. The check-in sheet keeps its Colour tiles restyle.
+
 ## Why
 
 The morning check-in itself isn't a chore; the problem is remembering to do it every day. Garmin syncs steps, sleep and resting HR to Apple Health (checked: all three are there and match the watch). Weight comes from a plain scale and stays typed. So: a morning nudge that also fetches the three Garmin numbers, and a one-tap paste in the check-in sheet.

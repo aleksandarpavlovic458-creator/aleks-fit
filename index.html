@@ -732,9 +732,7 @@ function shCheckin(){
   const s=selDate(),ci=day(s).ci,wk=needWaist(s);
   const sm=ci.sleep?Math.round(ci.sleep*60):0;
   return `<div class="cx">${cxHead("Check-in",longDate(s)+(s===today()?"":" (past day)"))}
-   <button class="btn-soft" style="width:100%" data-hpaste="1">${ic("heart",18)}Paste from Health</button>
-   ${UI.hMsg?`<div class="t-cap ${UI.hWarn?"warn":"mut"}" style="margin:8px 4px 0" role="status">${esc(UI.hMsg)}</div>`:""}
-   <div class="grid2" style="margin-top:12px">
+   <div class="grid2">
     <label class="fl">Weight kg<input class="in" type="text" inputmode="decimal" autocomplete="off" data-ci="w" value="${esc(ci.w)}" placeholder="0.0"></label>
     <label class="fl">Resting HR<input class="in" type="text" inputmode="numeric" autocomplete="off" data-ci="rhr" value="${esc(ci.rhr)}" placeholder="bpm"></label>
     <label class="fl">Sleep<span class="sleep2"><input class="in num" type="text" inputmode="numeric" autocomplete="off" data-sleep="h" placeholder="h" aria-label="Sleep hours" value="${sm?Math.floor(sm/60):""}"><input class="in num" type="text" inputmode="numeric" autocomplete="off" data-sleep="m" placeholder="min" aria-label="Sleep minutes" value="${sm?sm%60:""}"></span></label>
@@ -743,39 +741,6 @@ function shCheckin(){
    <div class="t-cap mut" style="margin:14px 4px 4px">Energy</div><div class="seg">${[1,2,3,4,5].map(n=>`<button class="${+ci.en===n?"on":""}" data-en="${n}">${n}</button>`).join("")}</div>
    <button class="btn" style="margin-top:16px" data-close="1">Save</button></div>`;
 }
-// Paste from Health: reads the text the iOS Shortcut copies (see docs/health-shortcut.md).
-// Forgiving about number formats, since Shortcuts formats numbers by the phone's region.
-function hNum(v){v=String(v).trim().replace(/\s*(bpm|count\/min|steps|minutes|mins?)\s*$/i,"").replace(/[\s\u00a0\u202f']/g,"");
-  if(v.includes(".")&&v.includes(",")){const dp=Math.max(v.lastIndexOf("."),v.lastIndexOf(","));v=v.slice(0,dp).replace(/[.,]/g,"")+"."+v.slice(dp+1);}
-  else if(/^-?\d{1,3}([.,]\d{3})+$/.test(v))v=v.replace(/[.,]/g,"");
-  else v=v.replace(",",".");
-  const n=parseFloat(v);return isNaN(n)?NaN:n;}
-function hSleep(v){v=String(v).trim();let m=v.match(/^(\d+)\s*h(?:\s*(\d+)\s*m(?:in)?)?$/i);if(m)return +m[1]+(+m[2]||0)/60;
-  m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]+ +m[2]/60;
-  let n=hNum(v);if(isNaN(n))return NaN;n=Math.abs(n);return n<=24?n:n<=1440?n/60:n/3600;}
-function parseHealth(t){
-  t=String(t||"");if(!/aleks\s*fit\s*health/i.test(t))return null;
-  const r={};t.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*([a-z_ ]+?)\s*[:=]\s*(.*)$/i);if(!m)return;const k=m[1].toLowerCase().replace(/[\s_]+/g,""),v=m[2].trim();if(!v)return;
-    if(k==="date"){const d=v.match(/\d{4}-\d{2}-\d{2}/);if(d)r.date=d[0];}
-    else if(k==="steps")r.steps=hNum(v);
-    else if(/^sleep/.test(k))r.sleep=hSleep(v);
-    else if(k==="rhr"||k==="restinghr"||k==="restingheartrate")r.rhr=hNum(v);});
-  return r;}
-function healthFill(txt,sd){
-  const r=parseHealth(txt);UI.hWarn=1;
-  if(!r){UI.hMsg="No Health numbers on your clipboard. Run the Aleks Fit Shortcut first.";return;}
-  if(r.date&&r.date!==sd){UI.hMsg=`That copy is from ${longDate(r.date)}. Run the Shortcut again, then paste.`;return;}
-  const F=[["sleep","sleep",1,16],["rhr","resting HR",30,120],["steps","steps",1,100000]],d=day(sd),got=[],miss=[],bad=[];
-  F.forEach(([k,n,lo,hi])=>{const v=r[k];if(v==null||isNaN(v)||v===0){if(d.ci[k]==null||d.ci[k]==="")miss.push(n);return;}if(v<lo||v>hi){bad.push(n);return;}
-    d.ci[k]=k==="sleep"?Math.round(Math.round(v*60)/60*100)/100:Math.round(v);got.push(n);});
-  if(got.length)persist("d_"+sd);
-  const and=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1],cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  if(!got.length){UI.hMsg=bad.length?`The ${and(bad)} from Health looked wrong, so nothing was filled. Type the numbers in.`:"The Shortcut found no numbers. If your iPhone was locked when it ran, or Garmin hadn't synced yet, run it again from your home screen.";return;}
-  let m=`Filled ${and(got)} from Health.`;
-  if(miss.length)m+=` No ${and(miss)} in Health yet: type ${miss.length>1?"them":"the number"} in, or run the Shortcut again later.`;
-  if(bad.length)m+=` ${cap(and(bad))} looked wrong, so ${bad.length>1?"they were":"it was"} skipped.`;
-  if(!miss.length&&!bad.length){UI.hWarn=0;m+=" Check them, then add weight and energy.";}
-  UI.hMsg=m;}
 function shActivity(){
   const s=selDate(),d=day(s);
   return sheetHead("Log activity",nice(s))+`<h3>BJJ</h3>
@@ -845,7 +810,7 @@ function guide(){
    <li>Yogurt-garlic sauce and chopped salad veg in boxes.</li>
    <li>Boil 6 eggs for quick snacks.</li></ul>`;
   h+=`<h2>Check-in tips</h2><div class="small">Weigh after the toilet, before food, and type it in. Waist once a week.</div>`;
-  h+=`<h2>Garmin</h2><div class="small">Garmin sends steps, sleep and resting HR to Apple Health. At 8:05 the Aleks Fit Health Shortcut copies them and sends a reminder. Open the check-in and tap Paste from Health, then tap Paste. Steps are yesterday's, sleep is last night's.<br>If a number is missing, Garmin hasn't synced yet or your iPhone was locked. Open Garmin Connect, then run the Shortcut again from your home screen. Setup steps: docs/health-shortcut.md in the project.</div>`;
+  h+=`<h2>Garmin</h2><div class="small">Read steps, sleep and resting HR off your watch's morning summary and type them in. A daily 8:05 reminder in the iPhone Reminders app helps you remember the check-in.</div>`;
   return h;
 }
 function renderSheet(){
@@ -1360,12 +1325,10 @@ function onClick(ev){
   const b=ev.target.closest("button,[data-recent]");if(!b)return;const ds=b.dataset;
   if(ds.tab){if(ds.tab==="train")UI.trainHome=false;UI.scroll[UI.tab]=window.scrollY;const same=UI.tab===ds.tab;UI.tab=ds.tab;UI.open=null;UI.add=false;UI.sheet=null;render();window.scrollTo(0,same?0:(UI.scroll[ds.tab]||0));return;}
   if(ds.go){UI.trainHome=false;UI.tab=ds.go;UI.open=null;UI.sheet=null;render();window.scrollTo(0,0);return;}
-  if(ds.sheet){UI.impMsg="";UI.hMsg="";if(ds.sheet==="food"){UI.fView="list";UI.fq="";UI.fEdit=false;UI.fDelSure=null;UI.nm=null;UI.mult=1;}openSheet(ds.sheet);return;}
+  if(ds.sheet){UI.impMsg="";if(ds.sheet==="food"){UI.fView="list";UI.fq="";UI.fEdit=false;UI.fDelSure=null;UI.nm=null;UI.mult=1;}openSheet(ds.sheet);return;}
   if(ds.sheetclose){closeSheet();return;}
   if(ds.uitheme){setTheme(ds.uitheme);render();return;}
   if(ds.close){toast("Check-in saved");closeSheet();return;}
-  if(ds.hpaste){const sd=selDate(),go=t=>{healthFill(t,sd);render();};
-    try{navigator.clipboard.readText().then(go,()=>{UI.hMsg="Paste was blocked. Type the numbers in.";UI.hWarn=1;render();});}catch(e){UI.hMsg="Paste isn't available here. Type the numbers in.";UI.hWarn=1;render();}return;}
   if(ds.dnav){const n=addD(selDate(),+ds.dnav);UI.date=n>=today()?null:n;render();return;}
   if(ds.goday){UI.date=ds.goday>=today()?null:ds.goday;render();return;}
   const sd=selDate(),dk="d_"+sd;
