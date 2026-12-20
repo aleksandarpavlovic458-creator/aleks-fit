@@ -269,6 +269,13 @@ html.cx-on,html.cx-on body{background:var(--c-bg)}
 .cx .prog{position:sticky;top:0;z-index:4;background:var(--c-bg);padding:calc(8px + env(safe-area-inset-top)) 4px 10px;margin:calc(-1 * env(safe-area-inset-top)) -4px 0}
 .cx .prog .bar{color:var(--trn-a)}
 .cx .hintb{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--c-card);color:var(--trn-i)}
+/* warm-up fold inside the current exercise tile (style guide: .wup) */
+.cx details.wup{border-radius:16px;background:var(--c-card);color:var(--c-ink);padding:0 14px}
+.cx details.wup>summary{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--trn-i)}
+.cx .wup ol{list-style:none;margin:0;padding:0 0 6px}
+.cx .wup li{display:flex;align-items:baseline;gap:10px;min-height:40px;padding:9px 0;border-top:1px solid var(--c-line)}
+.cx .wup li .w{flex:1;font-size:17px;font-weight:800}.cx .wup li .r{font-size:15px;font-weight:800;color:var(--c-mut)}
+.cx .wup .note{padding:2px 0 12px}
 .cx .step{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;background:var(--c-card);border-radius:24px;padding:10px;color:var(--c-ink)}
 .cx .step button{height:60px;border-radius:16px;background:var(--c-fill);color:var(--c-ink);display:grid;place-items:center}
 .cx .step button:active{transform:scale(.94)}
@@ -923,6 +930,23 @@ function hint(e,curId,reps,ph,prev){
   if(ref&&reps){const top=Math.max(...ref.sets.map(x=>+x.w||0));if(top){const hit=ref.sets.every(x=>(+x.r||0)>=reps);w=hit?top+(LOWER.includes(e.cat)?5:2.5):top;}}
   return {txt,w};
 }
+// Warm-up per exercise: ramp-up sets from today's target weight (hint().w). Display only, never saved, never changes the engine.
+const BARBELL=/^(Back squat|Front squat|Safety-bar squat|Zercher squat|Good morning|Bench press|Close-grip bench|Incline bench|Overhead press|Push press|Deadlift|Sumo deadlift|Romanian deadlift|Barbell|Hang power clean)/;
+function warmFor(e,target){
+  const R=e.rx,kind=(R===MAIN||R===DLT||R===TEST)?"main":R===SEC?"sec":R===HYP?"hyp":"";
+  if(!kind||e.custom)return null;
+  const added=/^Weighted /.test(e.n),bar=BARBELL.test(e.n),t=+target||0;
+  if(added){if(!t)return {sets:[["Bodyweight",5]],note:"Then add weight by feel up to your working weight."};
+    const h=r25(t/2),L=[["Bodyweight",5]];if(h>=2.5&&h<t)L.push(["+"+h+" kg",3]);return {sets:L,note:`From today's +${t} kg. Add weight by feel.`};}
+  if(!t)return {sets:[],note:kind==="hyp"?"One easy set of 8 at about 60% of your working weight.":(bar?"Empty bar ×10, then ":"A light set of 10, then ")+"2-3 sets adding weight until one feels close to your working weight."};
+  const steps=kind==="main"?[[.5,5],[.7,3],[.85,1]]:kind==="sec"?[[.75,3]]:[[.6,8]],L=[],seen=new Set();
+  if(kind!=="hyp"){if(bar)L.push(["Empty bar",kind==="main"?10:8]);else steps.unshift(kind==="main"?[.4,10]:[.5,8]);}
+  steps.forEach(([f,r])=>{const w=r25(t*f);if(w<=0||w>=t||(bar&&w<=20)||seen.has(w))return;seen.add(w);L.push([w+" kg",r]);});
+  if(!L.length)return null;
+  return {sets:L,note:`From today's ${t} kg. Add ${bar?"plates":"weight"} by feel.`};
+}
+const warmHtml=(e,wu)=>{if(!wu)return "";const n=wu.sets.length;
+  return `<details class="fold wup" data-fold="wu-${e.id}"${foldOpen("wu-"+e.id)}><summary>${ic("flame",18)}<span class="t-label sp">How to warm up</span>${n?`<span class="t-cap mut">${n} set${n>1?"s":""}</span>`:""}<span class="cd" style="color:var(--c-mut)">${ic("cd",18)}</span></summary>${n?`<ol>${wu.sets.map(([w,r])=>`<li><span class="w">${esc(w)}</span><span class="r">× ${r}</span></li>`).join("")}</ol>`:""}<div class="${n?"t-cap mut":"t-sub"} note"${n?"":' style="padding-top:2px"'}>${esc(wu.note)}</div></details>`;};
 // ---------- TRAIN (Colour tiles: session list + active workout, see design/style-guide.html) ----------
 const TVAR={L:["L","L2"],U:["U","U2"],S:["S","S2"]};
 const phTxt=p=>(PHN[p]||"").replace(" - ",", ");
@@ -983,7 +1007,7 @@ function vTrainWork(s){
     <div class="bar" style="height:8px;margin-top:8px;--fillc:var(--trn-a)"><i style="width:${tAll?Math.min(100,tDone/tAll*100):0}%"></i></div></div>
    <div class="t-cap mut" style="padding:0 4px">${s.done?"Editing "+esc(nice(s.date)):esc(nice(s.date))}. Cycle ${s.c}, week ${s.wk}. ${esc(phTxt(ph))}</div>
    <div class="card flush" style="margin-top:10px"><div class="row" style="min-height:56px"><span class="sp"><div class="ti" style="font-size:15px">Bad day mode</div><div class="su">Main lifts only, one set less</div></span><button class="sw ${s.bad?"on":""}" id="badT" role="switch" aria-checked="${!!s.bad}" aria-label="Bad day mode"><i></i></button></div>
-    <details class="row" style="display:block;min-height:0;padding:14px 0"><summary class="rowx t-label" style="min-height:28px"><span class="sp">Warm-up and mobility</span><span class="mut">${ic("cd",18)}</span></summary><ul class="t-sub" style="margin:8px 0 0;padding-left:20px;line-height:1.5">${D.warm.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details></div>`;
+    <details class="row" style="display:block;min-height:0;padding:14px 0"><summary class="rowx t-label" style="min-height:28px"><span class="sp">Warm-up and mobility</span><span class="mut">${ic("cd",18)}</span></summary><ul class="t-sub" style="margin:8px 0 0;padding-left:20px;line-height:1.5">${D.warm.filter(x=>!/^Ramp-up on /.test(x)).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${D.warm.some(x=>/^Ramp-up on /.test(x))||X.some(x=>warmFor(x.e,1))?`<div class="t-cap mut" style="margin-top:6px">Ramp-up sets are in each exercise.</div>`:""}</details></div>`;
   const tag=e=>e.main?"Main lift":e.opt?"Optional":e.custom?"Added":"";
   const sum=x=>x.rows.filter(r=>r&&r.d).map(r=>(r.w?r.w+"×":"")+(r.r||"-")).join(", ");
   const lastTxt=p=>p.sets.map(x=>`${x.w||"-"}×${x.r||"-"}`).join(", ");
@@ -1004,6 +1028,7 @@ function vTrainWork(s){
       <div class="t-h1" style="margin-top:4px">${esc(e.n)}</div><div class="t-label" style="margin-top:2px">${esc(x.label)}</div></div>
       ${x.hn.txt?`<div class="hintb">${ic("bolt",18)}<div class="sp"><div class="t-label">${esc(x.hn.txt)}</div>${x.prev?`<div class="t-cap mut" style="margin-top:2px">Last time: ${esc(lastTxt(x.prev))}</div>`:""}</div></div>`
         :x.prev?`<div class="t-cap soft">Last time (${esc(nice(x.prev.date))}): ${esc(lastTxt(x.prev))}</div>`:`<div class="t-cap soft">No history yet for this one.</div>`}
+      ${warmHtml(e,warmFor(e,x.hn.w||(x.prev?Math.max(0,...x.prev.sets.map(z=>+z.w||0)):0)))}
       ${j>=0?`<div class="rowx"><span class="t-label sp">${sel!=null?"Changing set ":"Set "}${j+1} of ${x.n}</span><div class="pips" style="width:${Math.min(40*x.n,180)}px;--fillc:var(--trn-a)">${Array.from({length:x.n},(_,k)=>`<i class="${x.rows[k]&&x.rows[k].d?"y":""}"></i>`).join("")}</div></div>
         <div class="step"><button data-stp="w" data-d="-1" aria-label="Less weight">${ic("minus",22)}</button><label><input id="trW" type="text" inputmode="decimal" autocomplete="off" data-ex="${e.id}" data-i="${j}" data-f="w" value="${esc(w)}" placeholder="–" aria-label="Weight in kg"><span class="unit">kg</span></label><button data-stp="w" data-d="1" aria-label="More weight">${ic("plus",22)}</button></div>
         <div class="step"><button data-stp="r" data-d="-1" aria-label="Fewer reps">${ic("minus",22)}</button><label><input id="trR" class="r" type="text" inputmode="numeric" autocomplete="off" data-ex="${e.id}" data-i="${j}" data-f="r" value="${esc(r)}" placeholder="–" aria-label="Reps"><span class="unit">reps</span></label><button data-stp="r" data-d="1" aria-label="More reps">${ic("plus",22)}</button></div>

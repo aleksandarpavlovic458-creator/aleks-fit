@@ -198,6 +198,13 @@ textarea.in{min-height:120px;padding:12px 14px;line-height:1.35;resize:vertical;
 .prog{position:sticky;top:0;z-index:4;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 4px 10px;margin:0 -4px}
 .prog .bar{color:var(--trn-a)}
 .hintb{display:flex;gap:8px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-ctl);background:var(--card);color:var(--trn-i)}
+/* warm-up fold inside the current exercise tile: closed it is one row, open it lists ramp-up sets */
+.wup{border-radius:var(--r-ctl);background:var(--card);color:var(--ink);padding:0 14px}
+.wup>summary{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--trn-i)}
+.wup ol{list-style:none;margin:0;padding:0 0 6px}
+.wup li{display:flex;align-items:baseline;gap:10px;min-height:40px;padding:9px 0;border-top:1px solid var(--line)}
+.wup li .w{flex:1;font-size:17px;font-weight:800}.wup li .r{font-size:15px;font-weight:800;color:var(--mut)}
+.wup .note{padding:2px 0 12px}
 .step{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;background:var(--card);border-radius:var(--r-card);padding:10px;color:var(--ink)}
 .step button{height:60px;border-radius:var(--r-ctl);background:var(--fill);color:var(--ink);display:grid;place-items:center}
 .step button:active{transform:scale(.94)}
